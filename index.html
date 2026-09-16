@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzaria Super 10 Delícia | Cardápio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #100d0b;
+    --bg-brick: #17110d;
+    --card: #211a15;
+    --card-hi: #2a2118;
+    --yellow: #f6c93f;
+    --yellow-deep: #e0a91f;
+    --red: #c23b2c;
+    --cream: #f7efe0;
+    --muted: #b9ab97;
+    --line: #3a2f26;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #241a12 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #241009 0%, transparent 55%),
+      var(--bg);
+    color: var(--cream);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom: 100px;
+  }
+  h1,h2,h3, .display{
+    font-family:'Anton', 'Inter', sans-serif;
+    font-weight:400;
+    letter-spacing:.02em;
+  }
+  a{color:inherit;}
+
+  /* HEADER */
+  header.top{
+    padding: 22px 18px 16px;
+    text-align:center;
+    border-bottom: 3px solid var(--yellow);
+    background: linear-gradient(180deg, #1b140e 0%, #100d0b 100%);
+  }
+  .brand-eyebrow{
+    color: var(--yellow);
+    font-size: 13px;
+    font-weight:700;
+    text-transform: uppercase;
+    letter-spacing:.14em;
+    margin-bottom:4px;
+  }
+  .brand-title{
+    font-size: clamp(34px, 9vw, 52px);
+    color: var(--cream);
+    margin: 0 0 2px;
+    line-height:.95;
+  }
+  .brand-title span{color:var(--red);}
+  .brand-sub{
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-top: 6px;
+    display:flex;
+    flex-wrap:wrap;
+    gap: 10px 18px;
+    justify-content:center;
+  }
+  .brand-sub a{ text-decoration:none; color: var(--muted); }
+  .brand-sub a:hover{ color: var(--yellow); }
+
+  /* CATEGORY NAV */
+  nav.cats{
+    position: sticky;
+    top:0;
+    z-index: 30;
+    background: rgba(16,13,11,.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 12px;
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav.cats::-webkit-scrollbar{display:none;}
+  .cat-btn{
+    flex:0 0 auto;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .cat-btn.active{
+    background: var(--yellow);
+    color: #241a0c;
+    border-color: var(--yellow);
+  }
+
+  main{ max-width: 720px; margin: 0 auto; padding: 4px 14px 0;}
+
+  section.cat-section{ padding-top: 26px; scroll-margin-top: 64px; }
+  .cat-heading{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom: 14px;
+  }
+  .cat-heading h2{
+    font-size: 26px;
+    color: var(--yellow);
+    margin:0;
+  }
+  .cat-heading::after{
+    content:"";
+    flex:1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--line), transparent);
+  }
+
+  .item-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display:flex;
+    justify-content:space-between;
+    gap: 14px;
+    align-items:center;
+  }
+  .item-info{
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .item-info h3{
+    font-family:'Inter', sans-serif;
+    font-weight:700;
+    font-size: 16px;
+    margin: 0 0 4px;
+    color: var(--cream);
+  }
+  .item-info p{
+    margin:0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height:1.4;
+  }
+  .item-side{
+    text-align:right;
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+  }
+  .price-tag{
+    font-size: 14px;
+    font-weight:800;
+    color: var(--yellow);
+    line-height:1.5;
+    text-align:right;
+  }
+  .price-tag .price-line{
+    white-space:nowrap;
+    display:block;
+  }
+  .price-tag small{
+    font-weight:600;
+    color:var(--muted);
+    font-size:11px;
+  }
+  .add-btn{
+    background: var(--red);
+    color: var(--cream);
+    border:none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .add-btn:active{ transform: scale(.96); }
+
+  /* CART FAB */
+  .cart-fab{
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: var(--yellow);
+    color:#241a0c;
+    border:none;
+    border-radius: 999px;
+    padding: 14px 20px;
+    font-weight:800;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    cursor:pointer;
+    z-index: 40;
+  }
+  .cart-fab .badge{
+    background: var(--red);
+    color:#fff;
+    border-radius:999px;
+    font-size:12px;
+    padding: 2px 8px;
+  }
+
+  /* DRAWER */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,.55);
+    z-index:50;
+    display:none;
+  }
+  .overlay.open{ display:block; }
+  .drawer{
+    position:fixed;
+    right:0; top:0; bottom:0;
+    width: min(420px, 92vw);
+    background: var(--bg-brick);
+    border-left: 2px solid var(--yellow);
+    transform: translateX(100%);
+    transition: transform .25s ease;
+    z-index: 51;
+    display:flex;
+    flex-direction:column;
+  }
+  .drawer.open{ transform: translateX(0); }
+  .drawer-head{
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .drawer-head h2{ margin:0; font-size:22px; color:var(--yellow); }
+  .close-x{
+    background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer;
+  }
+  .drawer-body{ flex:1; overflow-y:auto; padding: 12px 18px; }
+  .cart-line{
+    display:flex; justify-content:space-between; gap:10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cart-line-name{ font-size:14px; font-weight:700; }
+  .cart-line-meta{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .cart-line-right{ text-align:right; flex:0 0 auto; }
+  .qty-controls{ display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .qty-controls button{
+    background: var(--card-hi); color: var(--cream); border:1px solid var(--line);
+    width:24px; height:24px; border-radius:6px; cursor:pointer; font-weight:700;
+  }
+  .empty-cart{ color: var(--muted); text-align:center; padding: 40px 10px; font-size:14px; }
+  .drawer-foot{
+    border-top: 1px solid var(--line);
+    padding: 14px 18px 20px;
+  }
+  .total-row{
+    display:flex; justify-content:space-between;
+    font-size:16px; font-weight:800; margin-bottom:12px;
+  }
+  .total-row span:last-child{ color: var(--yellow); }
+  .whatsapp-btn{
+    width:100%;
+    background: #23a55a;
+    color:#fff;
+    border:none;
+    padding: 13px;
+    border-radius: 10px;
+    font-weight:800;
+    font-size:15px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .whatsapp-btn:disabled{ opacity:.4; }
+  .name-input{
+    width:100%;
+    background: var(--card);
+    border:1px solid var(--line);
+    color: var(--cream);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size:14px;
+    margin-bottom:10px;
+  }
+
+  /* MODAL (customize) */
+  .modal{
+    position:fixed; inset:0; z-index:60;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .modal.open{ display:flex; }
+  .modal-card{
+    background: var(--bg-brick);
+    border-top: 2px solid var(--yellow);
+    width:100%;
+    max-width: 480px;
+    max-height: 86vh;
+    overflow-y:auto;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 20px 22px;
+  }
+  .modal-card h3{ margin: 0 0 4px; font-size:20px; color:var(--yellow); }
+  .modal-card p.desc{ color:var(--muted); font-size:13px; margin:0 0 14px;}
+  .field-label{ font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin: 14px 0 8px; }
+  .choice-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .choice-pill{
+    border:1px solid var(--line);
+    background: var(--card);
+    color: var(--cream);
+    padding: 8px 12px;
+    border-radius:999px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .choice-pill.selected{ background: var(--yellow); color:#241a0c; border-color:var(--yellow); font-weight:700; }
+  .choice-pill.small{ font-size:12px; padding:6px 10px; }
+  .extra-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 8px 0; border-bottom: 1px dashed var(--line); font-size:14px;
+  }
+  .extra-row .extra-price{ color: var(--muted); font-size:12.5px; }
+  .modal-actions{ display:flex; gap:10px; margin-top:18px; }
+  .modal-actions button{ flex:1; padding:12px; border-radius:10px; font-weight:800; border:none; cursor:pointer; font-size:14px; }
+  .btn-cancel{ background: var(--card); color: var(--muted); border:1px solid var(--line) !important; }
+  .btn-confirm{ background: var(--red); color:#fff; }
+
+  footer.site-footer{
+    text-align:center;
+    color: var(--muted);
+    font-size:12.5px;
+    padding: 30px 20px 10px;
+    line-height:1.7;
+  }
+  footer.site-footer .yellow{ color:var(--yellow); font-weight:700; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand-eyebrow">Jardim Zuleika · Luziânia - GO</div>
+  <h1 class="brand-title">SUPER <span>10</span> DELÍCIA</h1>
+  <div class="brand-sub">
+    <a href="tel:+556191569581">📞 (61) 9156-9581</a>
+    <a href="https://instagram.com/super10288" target="_blank">📸 @super10288</a>
+    <span>📍 Rua Santo André, QD 07 LT 35</span>
+  </div>
+</header>
+
+<nav class="cats" id="catNav"></nav>
+
+<main id="mainContent"></main>
+
+<button class="cart-fab" id="cartFab" onclick="openCart()">
+  🛒 Ver pedido <span class="badge" id="cartBadge">0</span>
+</button>
+
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h2>Seu pedido</h2>
+    <button class="close-x" onclick="closeCart()">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div class="total-row"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+    <input class="name-input" id="custName" placeholder="Seu nome" />
+    <input class="name-input" id="custAddr" placeholder="Endereço para entrega (ou 'retirada')" />
+    <button class="whatsapp-btn" id="sendBtn" onclick="sendWhatsApp()">✅ Enviar pedido no WhatsApp</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<footer class="site-footer">
+  <div class="yellow">PIZZARIA SUPER 10 DELÍCIA</div>
+  Rua Santo André, QD 07 LT 35 — Jardim Zuleika, Luziânia - GO<br>
+  (61) 9156-9581 · @super10288
+</footer>
+
+<script>
+/* =========================================================
+   DADOS DO CARDÁPIO
+   ========================================================= */
+const MENU = [
+  {
+    id: 'pizzas-salgadas',
+    label: 'Pizzas Salgadas',
+    type: 'pizza',
+    adicionais: [
+      {name:'Bacon', price:6},
+      {name:'Calabresa', price:5},
+      {name:'Catupiry', price:5},
+      {name:'Cheddar', price:5},
+      {name:'Banana', price:5},
+    ],
+    items: [
+      {name:'Super 10', desc:'Molho de tomate, mussarela, presunto, frango, calabresa, tomate cheddar, azeitona, orégano e batata palha.', M:35, G:40},
+      {name:'Portuguesa', desc:'Molho de tomate, mussarela, presunto, tomate, cebola, pimentão, azeitona, ovo e orégano.', M:30, G:35},
+      {name:'Mussarela', desc:'Molho de tomate, mussarela, azeitona, tomate e orégano.', M:25, G:30},
+      {name:'Frango com catupiry', desc:'Molho de tomate, mussarela, frango, azeitona, catupiry, orégano.', M:30, G:35},
+      {name:'Catupiry', desc:'Molho de tomate, mussarela, catupiry, azeitona e orégano.', M:30, G:35},
+      {name:'Napolitana', desc:'Molho de tomate, mussarela, presunto, tomate, pimentão, azeitona e orégano.', M:30, G:35},
+      {name:'Margarita', desc:'Molho de tomate, mussarela, orégano e manjericão.', M:25, G:30},
+      {name:'Calabresa', desc:'Molho de tomate, mussarela, calabresa, cebola, azeitona e orégano.', M:30, G:35},
+      {name:'Bacon', desc:'Molho de tomate, mussarela, bacon, azeitona e orégano.', M:35, G:40},
+      {name:'Presunto', desc:'Molho de tomate, mussarela, presunto, azeitona e orégano.', M:30, G:35},
+      {name:'Três queijo', desc:'Molho de tomate, mussarela, catupiry, cheddar, azeitona e orégano.', M:35, G:40},
+      {name:'Milho', desc:'Molho de tomate, mussarela, milho, azeitona e orégano.', M:30, G:35},
+      {name:'Vegetariana', desc:'Molho de tomate, mussarela, milho, tomate, cebola, pimentão, ovo, azeitona e orégano.', M:32, G:37},
+      {name:'Bauru', desc:'Molho de tomate, mussarela, presunto, tomate, catupiry, azeitona e orégano.', M:35, G:40},
+    ]
+  },
+  {
+    id: 'pizzas-doces',
+    label: 'Pizzas Doces',
+    type: 'pizza',
+    adicionais: [],
+    items: [
+      {name:'Chocolate', desc:'Leite condensado, mussarela, chocolate e granulado.', M:35, G:40},
+      {name:'Banana', desc:'Leite condensado, mussarela, banana, açúcar e canela em pó.', M:35, G:40},
+      {name:'Banana Nevada', desc:'Leite condensado, mussarela, banana, açúcar, chocolate branco e canela em pó.', M:45, G:50},
+      {name:'Prestígio', desc:'Leite condensado, mussarela, chocolate e coco ralado.', M:35, G:40},
+      {name:'Romeu e Julieta', desc:'Leite condensado, queijo e goiabada.', M:35, G:40},
+      {name:'Oreo', desc:'Leite condensado, queijo, chocolate branco e biscoito Oreo.', M:45, G:50},
+    ]
+  },
+  {
+    id: 'hamburguer',
+    label: 'Hambúrguer',
+    type: 'simple',
+    items: [
+      {name:'X-super 10', desc:'Pão, 2 hambúrgueres, ovo, queijo, presunto, catupiry, cheddar, milho, bacon, batata palha, alface e tomate.', price:21},
+      {name:'X-frango', desc:'Pão, hambúrguer, ovo, frango, presunto, queijo, catupiry, alface e tomate.', price:15},
+      {name:'X-bacon', desc:'Pão, hambúrguer, ovo, queijo, presunto, bacon, alface e tomate.', price:16},
+      {name:'X-calabresa', desc:'Pão, hambúrguer, ovo, calabresa, queijo, presunto, alface e tomate.', price:14},
+      {name:'X-salada', desc:'Pão, hambúrguer, queijo, milho, batata palha, alface e tomate.', price:11},
+      {name:'X-tudo', desc:'Pão, hambúrguer, ovo, queijo, presunto, batata palha, alface e tomate.', price:12},
+      {name:'X-egg', desc:'Pão, hambúrguer, ovo, cheddar, batata palha, alface e tomate.', price:9},
+    ]
+  },
+  {
+    id: 'hotdog',
+    label: 'Hot Dog',
+    type: 'simple',
+    items: [
+      {name:'Dog na chapa', desc:'Pão, salsicha, queijo, milho, batata palha e catupiry.', price:9},
+      {name:'Dog calabresa', desc:'Pão, salsicha, calabresa, milho, ervilha, queijo, batata palha e catupiry.', price:12},
+      {name:'Dog carne de sol', desc:'Pão, salsicha, carne de sol, catupiry e batata palha.', price:20},
+      {name:'Dog simples (ao molho)', desc:'Pão, molho vermelho, salsicha e batata palha.', price:5},
+      {name:'Dog completo (ao molho)', desc:'Pão, molho vermelho, salsicha, milho, tomate, batata palha e catupiry.', price:8},
+    ]
+  },
+  {
+    id: 'batata',
+    label: 'Batata Frita',
+    type: 'sizePG',
+    sizeLabels:{P:'P', G:'G'},
+    items: [
+      {name:'Simples', desc:'Batata frita.', P:10, G:15},
+      {name:'Completo', desc:'Batata frita, cheddar e calabresa.', P:15, G:20},
+    ]
+  },
+  {
+    id: 'macarrao',
+    label: 'Monte seu Macarrão',
+    type: 'macarrao',
+    temperos: ['Alho','Cebola','Pimentão','Tomate','Cebolinha','Manjericão','Pimenta do reino'],
+    molhos: ['Bolonhesa','Branco','Alho e óleo','Sugo'],
+    acompanhamentos: ['Azeitona','Milho','Ervilha','Frango desfiado','Queijo','Ovo','Bacon','Calabresa','Carne moída','Catupiry','Batata palha','Cheddar'],
+    prices: {P:18, M:23}
+  },
+  {
+    id: 'caldo',
+    label: 'Caldo',
+    type: 'volume3',
+    volumes:['200ML','300ML','500ML'],
+    extraOvo: 2,
+    items: [
+      {name:'Caldo de frango', ml200:8, ml300:12, ml500:15},
+      {name:'Caldo vaca atolada', ml200:8, ml300:12, ml500:15},
+    ]
+  },
+  {
+    id: 'pastel',
+    label: 'Pastel',
+    type: 'simple',
+    items: [
+      {name:'Pastel de carne', desc:'', price:7},
+      {name:'Pastel de queijo', desc:'', price:7},
+      {name:'Pastel de carne com queijo', desc:'', price:7},
+    ]
+  },
+  {
+    id: 'acai',
+    label: 'Açaí e Sobremesa',
+    type: 'mixed-acai',
+    acaiVolumes: [{label:'200ML', price:8},{label:'300ML', price:13},{label:'500ML', price:20}],
+    acaiExtras: 'Acompanhamento incluso: leite em pó, amendoim, granola e leite condensado. Adicional de banana +R$2,00.',
+    sobremesas: [
+      {name:'Pavê', price:8.5},
+      {name:'Bolo do pote', price:7},
+      {name:'Mousse de maracujá', price:8},
+      {name:'Bombom (coco, brigadeiro ou brigadeiro branco)', price:3.5},
+    ]
+  },
+  {
+    id: 'bebidas',
+    label: 'Bebidas',
+    type: 'simple',
+    items: [
+      {name:'Coca-Cola 2L', desc:'', price:12},
+      {name:'Fanta Laranja 2L', desc:'', price:12},
+      {name:'Mineiro 2L', desc:'', price:10},
+      {name:'Mineiro 1,5L', desc:'', price:8},
+      {name:'Kuat 1,5L', desc:'', price:7},
+      {name:'Coca-Cola lata 310ml', desc:'', price:5},
+      {name:'Mineiro lata 350ml', desc:'', price:5},
+      {name:'Mineiro pitchula 250ml', desc:'', price:3},
+      {name:'Água sem gás 500ml', desc:'', price:2.5},
+      {name:'Água com gás 500ml', desc:'', price:3},
+    ]
+  },
+  {
+    id: 'suco',
+    label: 'Suco Natural',
+    type: 'volume3',
+    volumes:['200ML','300ML','500ML'],
+    items: [
+      {name:'Suco natural', ml200:8, ml300:12, ml500:15},
+    ]
+  },
+];
+
+const WHATSAPP_NUMBER = '556191569581';
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let cart = [];
+try{
+  const saved = localStorage.getItem('super10_cart');
+  if(saved) cart = JSON.parse(saved);
+}catch(e){ cart = []; }
+
+function persistCart(){
+  try{ localStorage.setItem('super10_cart', JSON.stringify(cart)); }catch(e){}
+}
+
+function money(v){
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+function priceLines(parts){
+  return parts.map(p => `<span class="price-line">${p}</span>`).join('');
+}
+
+/* =========================================================
+   RENDER: NAV + SECTIONS
+   ========================================================= */
+const catNav = document.getElementById('catNav');
+const mainContent = document.getElementById('mainContent');
+
+MENU.forEach((cat, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'cat-btn' + (idx===0 ? ' active' : '');
+  btn.textContent = cat.label;
+  btn.onclick = () => {
+    document.getElementById('sec-'+cat.id).scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  catNav.appendChild(btn);
+});
+
+function highlightNav(){
+  const navBtns = catNav.querySelectorAll('.cat-btn');
+  let currentIdx = 0;
+  MENU.forEach((cat, i) => {
+    const el = document.getElementById('sec-'+cat.id);
+    if(el && el.getBoundingClientRect().top - 90 <= 0) currentIdx = i;
+  });
+  navBtns.forEach((b,i)=> b.classList.toggle('active', i===currentIdx));
+}
+window.addEventListener('scroll', highlightNav);
+
+MENU.forEach(cat => {
+  const section = document.createElement('section');
+  section.className = 'cat-section';
+  section.id = 'sec-' + cat.id;
+
+  const heading = document.createElement('div');
+  heading.className = 'cat-heading';
+  heading.innerHTML = `<h2>${cat.label}</h2>`;
+  section.appendChild(heading);
+
+  if(cat.type === 'pizza'){
+    cat.items.forEach(item => {
+      section.appendChild(renderCard(
+        item.name, item.desc,
+        priceLines([`M ${money(item.M)}`, `G ${money(item.G)}`]),
+        () => openPizzaModal(cat, item)
+      ));
+    });
+  } else if(cat.type === 'simple'){
+    cat.items.forEach(item => {
+      section.appendChild(renderCard(
+        item.name, item.desc || '',
+        money(item.price),
+        () => addToCart({ name:item.name, meta:'', unitPrice:item.price, qty:1 })
+      ));
+    });
+  } else if(cat.type === 'sizePG'){
+    cat.items.forEach(item => {
+      section.appendChild(renderCard(
+        item.name, item.desc,
+        priceLines([`P ${money(item.P)}`, `G ${money(item.G)}`]),
+        () => openSizeModal(cat, item, ['P','G'])
+      ));
+    });
+  } else if(cat.type === 'volume3'){
+    cat.items.forEach(item => {
+      section.appendChild(renderCard(
+        item.name, '',
+        priceLines([`200ml ${money(item.ml200)}`, `300ml ${money(item.ml300)}`, `500ml ${money(item.ml500)}`]),
+        () => openVolumeModal(cat, item)
+      ));
+    });
+  } else if(cat.type === 'macarrao'){
+    const note = document.createElement('p');
+    note.style.cssText = 'color:var(--muted);font-size:13px;margin:-6px 0 14px;';
+    note.textContent = `Monte do seu jeito: escolha tempero, molho e acompanhamentos. P ${money(cat.prices.P)} · M ${money(cat.prices.M)}`;
+    section.appendChild(note);
+    section.appendChild(renderCard(
+      'Monte seu macarrão', 'Personalize tempero, molho e acompanhamentos.',
+      `a partir de ${money(cat.prices.P)}`,
+      () => openMacarraoModal(cat)
+    ));
+  } else if(cat.type === 'mixed-acai'){
+    const sub1 = document.createElement('h3');
+    sub1.style.cssText='color:var(--cream);font-size:15px;margin:0 0 8px;';
+    sub1.textContent = 'Açaí';
+    section.appendChild(sub1);
+    section.appendChild(renderCard(
+      'Açaí', cat.acaiExtras,
+      priceLines(cat.acaiVolumes.map(v=>`${v.label} ${money(v.price)}`)),
+      () => openAcaiModal(cat)
+    ));
+    const sub2 = document.createElement('h3');
+    sub2.style.cssText='color:var(--cream);font-size:15px;margin:18px 0 8px;';
+    sub2.textContent = 'Sobremesas';
+    section.appendChild(sub2);
+    cat.sobremesas.forEach(item => {
+      section.appendChild(renderCard(
+        item.name, '',
+        money(item.price),
+        () => addToCart({ name:item.name, meta:'', unitPrice:item.price, qty:1 })
+      ));
+    });
+  }
+
+  mainContent.appendChild(section);
+});
+
+function renderCard(name, desc, priceLabel, onAdd){
+  const card = document.createElement('div');
+  card.className = 'item-card';
+  card.innerHTML = `
+    <div class="item-info">
+      <h3>${name}</h3>
+      ${desc ? `<p>${desc}</p>` : ''}
+    </div>
+    <div class="item-side">
+      <div class="price-tag">${priceLabel}</div>
+      <button class="add-btn">Adicionar</button>
+    </div>
+  `;
+  card.querySelector('.add-btn').onclick = onAdd;
+  return card;
+}
+
+/* =========================================================
+   MODAIS
+   ========================================================= */
+const modal = document.getElementById('modal');
+const modalCard = document.getElementById('modalCard');
+
+function closeAll(){
+  modal.classList.remove('open');
+  closeCart();
+}
+
+function openPizzaModal(cat, item){
+  let size = 'M';
+  let selectedExtras = [];
+
+  function extraTotal(){
+    return selectedExtras.reduce((sum, name) => {
+      const ex = cat.adicionais.find(a => a.name === name);
+      return sum + (ex ? ex.price : 0);
+    }, 0);
+  }
+  function currentPrice(){
+    return (size==='M' ? item.M : item.G) + extraTotal();
+  }
+
+  function render(){
+    modalCard.innerHTML = `
+      <h3>${item.name}</h3>
+      <p class="desc">${item.desc}</p>
+      <div class="field-label">Tamanho</div>
+      <div class="choice-grid" id="sizeGrid"></div>
+      ${cat.adicionais.length ? `<div class="field-label">Adicionais (opcional)</div><div id="extrasList"></div>` : ''}
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAll()">Cancelar</button>
+        <button class="btn-confirm" id="confirmBtn"></button>
+      </div>
+    `;
+    const sizeGrid = modalCard.querySelector('#sizeGrid');
+    ['M','G'].forEach(s => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill' + (size===s ? ' selected' : '');
+      pill.textContent = `${s} — ${money(s==='M'?item.M:item.G)}`;
+      pill.onclick = () => { size = s; render(); };
+      sizeGrid.appendChild(pill);
+    });
+    if(cat.adicionais.length){
+      const list = modalCard.querySelector('#extrasList');
+      cat.adicionais.forEach(ex => {
+        const row = document.createElement('div');
+        row.className = 'extra-row';
+        const checked = selectedExtras.includes(ex.name);
+        row.innerHTML = `<span>${checked ? '✅' : '⬜'} ${ex.name}</span><span class="extra-price">+${money(ex.price)}</span>`;
+        row.onclick = () => {
+          if(selectedExtras.includes(ex.name)) selectedExtras = selectedExtras.filter(n=>n!==ex.name);
+          else selectedExtras.push(ex.name);
+          render();
+        };
+        list.appendChild(row);
+      });
+    }
+    modalCard.querySelector('#confirmBtn').textContent = `Adicionar · ${money(currentPrice())}`;
+    modalCard.querySelector('#confirmBtn').onclick = () => {
+      const metaParts = [`Tamanho ${size}`];
+      if(selectedExtras.length) metaParts.push('Adicional: ' + selectedExtras.join(', '));
+      addToCart({ name:item.name, meta: metaParts.join(' · '), unitPrice: currentPrice(), qty:1 });
+      closeAll();
+    };
+  }
+  render();
+  modal.classList.add('open');
+}
+
+function openSizeModal(cat, item, sizes){
+  let size = sizes[0];
+  function render(){
+    modalCard.innerHTML = `
+      <h3>${item.name}</h3>
+      <p class="desc">${item.desc || ''}</p>
+      <div class="field-label">Tamanho</div>
+      <div class="choice-grid" id="sizeGrid"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAll()">Cancelar</button>
+        <button class="btn-confirm" id="confirmBtn"></button>
+      </div>
+    `;
+    const grid = modalCard.querySelector('#sizeGrid');
+    sizes.forEach(s => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill' + (size===s ? ' selected' : '');
+      pill.textContent = `${s} — ${money(item[s])}`;
+      pill.onclick = () => { size = s; render(); };
+      grid.appendChild(pill);
+    });
+    modalCard.querySelector('#confirmBtn').textContent = `Adicionar · ${money(item[size])}`;
+    modalCard.querySelector('#confirmBtn').onclick = () => {
+      addToCart({ name:item.name, meta:`Tamanho ${size}`, unitPrice:item[size], qty:1 });
+      closeAll();
+    };
+  }
+  render();
+  modal.classList.add('open');
+}
+
+function openVolumeModal(cat, item){
+  const opts = [
+    {label:'200ml', price:item.ml200},
+    {label:'300ml', price:item.ml300},
+    {label:'500ml', price:item.ml500},
+  ];
+  let selected = opts[0];
+  let addEgg = false;
+  function render(){
+    modalCard.innerHTML = `
+      <h3>${item.name}</h3>
+      <div class="field-label">Volume</div>
+      <div class="choice-grid" id="volGrid"></div>
+      ${cat.extraOvo ? `<div class="field-label">Extras</div><div class="extra-row" id="eggRow"><span>${addEgg?'✅':'⬜'} Adicional de ovo</span><span class="extra-price">+${money(cat.extraOvo)}</span></div>` : ''}
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAll()">Cancelar</button>
+        <button class="btn-confirm" id="confirmBtn"></button>
+      </div>
+    `;
+    const grid = modalCard.querySelector('#volGrid');
+    opts.forEach(o => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill' + (selected.label===o.label ? ' selected' : '');
+      pill.textContent = `${o.label} — ${money(o.price)}`;
+      pill.onclick = () => { selected = o; render(); };
+      grid.appendChild(pill);
+    });
+    if(cat.extraOvo){
+      modalCard.querySelector('#eggRow').onclick = () => { addEgg = !addEgg; render(); };
+    }
+    const total = selected.price + (addEgg ? cat.extraOvo : 0);
+    modalCard.querySelector('#confirmBtn').textContent = `Adicionar · ${money(total)}`;
+    modalCard.querySelector('#confirmBtn').onclick = () => {
+      const meta = selected.label + (addEgg ? ' · Adicional de ovo' : '');
+      addToCart({ name:item.name, meta, unitPrice: total, qty:1 });
+      closeAll();
+    };
+  }
+  render();
+  modal.classList.add('open');
+}
+
+function openAcaiModal(cat){
+  let selected = cat.acaiVolumes[0];
+  let banana = false;
+  const bananaPrice = 2;
+  function render(){
+    modalCard.innerHTML = `
+      <h3>Açaí</h3>
+      <p class="desc">${cat.acaiExtras}</p>
+      <div class="field-label">Volume</div>
+      <div class="choice-grid" id="volGrid"></div>
+      <div class="field-label">Extras</div>
+      <div class="extra-row" id="bananaRow"><span>${banana?'✅':'⬜'} Adicional de banana</span><span class="extra-price">+${money(bananaPrice)}</span></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAll()">Cancelar</button>
+        <button class="btn-confirm" id="confirmBtn"></button>
+      </div>
+    `;
+    const grid = modalCard.querySelector('#volGrid');
+    cat.acaiVolumes.forEach(o => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill' + (selected.label===o.label ? ' selected' : '');
+      pill.textContent = `${o.label} — ${money(o.price)}`;
+      pill.onclick = () => { selected = o; render(); };
+      grid.appendChild(pill);
+    });
+    modalCard.querySelector('#bananaRow').onclick = () => { banana = !banana; render(); };
+    const total = selected.price + (banana ? bananaPrice : 0);
+    modalCard.querySelector('#confirmBtn').textContent = `Adicionar · ${money(total)}`;
+    modalCard.querySelector('#confirmBtn').onclick = () => {
+      const meta = selected.label + (banana ? ' · Adicional de banana' : '');
+      addToCart({ name:'Açaí', meta, unitPrice: total, qty:1 });
+      closeAll();
+    };
+  }
+  render();
+  modal.classList.add('open');
+}
+
+function openMacarraoModal(cat){
+  let size = 'P';
+  let tempero = [];
+  let molho = null;
+  let acomp = [];
+
+  function render(){
+    modalCard.innerHTML = `
+      <h3>Monte seu Macarrão</h3>
+      <div class="field-label">Tamanho</div>
+      <div class="choice-grid" id="sizeGrid"></div>
+      <div class="field-label">Tempero (escolha quantos quiser)</div>
+      <div class="choice-grid" id="temperoGrid"></div>
+      <div class="field-label">Molho (escolha 1)</div>
+      <div class="choice-grid" id="molhoGrid"></div>
+      <div class="field-label">Acompanhamento (escolha quantos quiser)</div>
+      <div class="choice-grid" id="acompGrid"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAll()">Cancelar</button>
+        <button class="btn-confirm" id="confirmBtn"></button>
+      </div>
+    `;
+    const sizeGrid = modalCard.querySelector('#sizeGrid');
+    ['P','M'].forEach(s => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill' + (size===s ? ' selected' : '');
+      pill.textContent = `${s} — ${money(cat.prices[s])}`;
+      pill.onclick = () => { size = s; render(); };
+      sizeGrid.appendChild(pill);
+    });
+    const temperoGrid = modalCard.querySelector('#temperoGrid');
+    cat.temperos.forEach(t => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill small' + (tempero.includes(t) ? ' selected' : '');
+      pill.textContent = t;
+      pill.onclick = () => {
+        if(tempero.includes(t)) tempero = tempero.filter(x=>x!==t);
+        else tempero.push(t);
+        render();
+      };
+      temperoGrid.appendChild(pill);
+    });
+    const molhoGrid = modalCard.querySelector('#molhoGrid');
+    cat.molhos.forEach(m => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill small' + (molho===m ? ' selected' : '');
+      pill.textContent = m;
+      pill.onclick = () => { molho = m; render(); };
+      molhoGrid.appendChild(pill);
+    });
+    const acompGrid = modalCard.querySelector('#acompGrid');
+    cat.acompanhamentos.forEach(a => {
+      const pill = document.createElement('div');
+      pill.className = 'choice-pill small' + (acomp.includes(a) ? ' selected' : '');
+      pill.textContent = a;
+      pill.onclick = () => {
+        if(acomp.includes(a)) acomp = acomp.filter(x=>x!==a);
+        else acomp.push(a);
+        render();
+      };
+      acompGrid.appendChild(pill);
+    });
+    const price = cat.prices[size];
+    const confirmBtn = modalCard.querySelector('#confirmBtn');
+    confirmBtn.textContent = `Adicionar · ${money(price)}`;
+    confirmBtn.disabled = !molho;
+    if(!molho) confirmBtn.style.opacity = '.5';
+    confirmBtn.onclick = () => {
+      if(!molho) return;
+      const metaParts = [`Tamanho ${size}`, `Molho: ${molho}`];
+      if(tempero.length) metaParts.push('Tempero: ' + tempero.join(', '));
+      if(acomp.length) metaParts.push('Acompanhamento: ' + acomp.join(', '));
+      addToCart({ name:'Macarrão montado', meta: metaParts.join(' · '), unitPrice: price, qty:1 });
+      closeAll();
+    };
+  }
+  render();
+  modal.classList.add('open');
+}
+
+/* =========================================================
+   CARRINHO
+   ========================================================= */
+function addToCart(entry){
+  cart.push(entry);
+  persistCart();
+  renderCartBadge();
+  const fab = document.getElementById('cartFab');
+  fab.style.transform = 'scale(1.08)';
+  setTimeout(()=> fab.style.transform = 'scale(1)', 150);
+}
+
+function renderCartBadge(){
+  document.getElementById('cartBadge').textContent = cart.reduce((s,i)=>s+i.qty,0);
+}
+renderCartBadge();
+
+function renderCartBody(){
+  const body = document.getElementById('cartBody');
+  if(cart.length === 0){
+    body.innerHTML = '<div class="empty-cart">Seu carrinho está vazio.<br>Adicione itens do cardápio.</div>';
+  } else {
+    body.innerHTML = '';
+    cart.forEach((item, idx) => {
+      const line = document.createElement('div');
+      line.className = 'cart-line';
+      line.innerHTML = `
+        <div>
+          <div class="cart-line-name">${item.name}</div>
+          ${item.meta ? `<div class="cart-line-meta">${item.meta}</div>` : ''}
+          <div class="qty-controls">
+            <button onclick="changeQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+        <div class="cart-line-right">
+          <div class="price-tag">${money(item.unitPrice * item.qty)}</div>
+        </div>
+      `;
+      body.appendChild(line);
+    });
+  }
+  const total = cart.reduce((s,i)=> s + i.unitPrice*i.qty, 0);
+  document.getElementById('cartTotal').textContent = money(total);
+  document.getElementById('sendBtn').disabled = cart.length === 0;
+}
+
+function changeQty(idx, delta){
+  cart[idx].qty += delta;
+  if(cart[idx].qty <= 0) cart.splice(idx, 1);
+  persistCart();
+  renderCartBadge();
+  renderCartBody();
+}
+
+function openCart(){
+  renderCartBody();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+}
+function closeCart(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+
+function sendWhatsApp(){
+  if(cart.length === 0) return;
+  const name = document.getElementById('custName').value.trim();
+  const addr = document.getElementById('custAddr').value.trim();
+  let msg = `*Pedido - Super 10 Delícia*%0A%0A`;
+  cart.forEach(item => {
+    msg += `• ${item.qty}x ${item.name}`;
+    if(item.meta) msg += ` (${item.meta})`;
+    msg += ` — ${money(item.unitPrice*item.qty)}%0A`;
+  });
+  const total = cart.reduce((s,i)=> s + i.unitPrice*i.qty, 0);
+  msg += `%0A*Total: ${money(total)}*%0A%0A`;
+  msg += `Nome: ${name || '(não informado)'}%0A`;
+  msg += `Entrega: ${addr || '(não informado)'}`;
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  window.open(url, '_blank');
+}
+</script>
+</body>
+</html>
