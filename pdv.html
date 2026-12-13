@@ -5457,6 +5457,7 @@
                     <button class="btn-primary" onclick="changePassword()">
                         <i class="fas fa-key"></i> Alterar Senha
                     </button>
+                    <p style="color: var(--text-muted); font-size: 12px;">A senha do admin é a mesma em todos os celulares: trocou aqui, vale nos outros também.</p>
                     <div style="border-top:1px solid var(--border, #444);margin-top:20px;padding-top:16px;">
                         <div class="settings-title">🛵 Motoboys</div>
                         <p style="color: var(--text-muted); font-size: 12px;">Cada motoboy entra pelo botão "Sou motoboy" na tela inicial, com a senha dele, e só vê as entregas. Você vê quem aceitou, quem entregou e quem está a caminho. As senhas valem em todos os celulares.</p>
@@ -6839,7 +6840,7 @@
         // TELA DE BLOQUEIO: a senha NUNCA fica em texto claro no código.
         // Aqui vai só o SHA-256 dela. A conferência é por hash
         // (crypto.subtle) e a troca é em Configurações → Segurança.
-        var PDV_SENHA_HASH = ''; // Super-10: primeiro acesso cria a senha do admin
+        var PDV_SENHA_HASH = 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2'; // Super-10: senha inicial do admin definida pelo Bruno (só o hash)
 
         let state = {
             comandas: [],
@@ -6868,7 +6869,8 @@
                 nome: 'Pizzaria Super 10 Delícia',
                 telefone: '(61) 9156-9581',
                 endereco: 'Rua Santo André, QD 07 LT 35, Jardim Zuleika, Luziânia - GO',
-                senha: '',
+                senha: 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2',
+                senhaAdminAtualizadoEm: 0,
                 larguraPapel: 32,
                 whatsappComanda: '',
                 super10: {
@@ -9663,29 +9665,17 @@
         // Migra sozinha senhas antigas guardadas em texto claro.
         async function conferirSenhaPDV(senhaDigitada) {
             var salvo = (state.config && state.config.senha) || '';
-            if (/^[0-9a-f]{64}$/.test(salvo)) {
-                return (await hashSenhaPDV(senhaDigitada)) === salvo;
-            }
-            if (!salvo) {
-                if (!senhaDigitada || senhaDigitada.length < 4) return false;
-                state.config.senha = await hashSenhaPDV(senhaDigitada);
-                saveData();
-                try { showToast('🔐 Senha do admin criada. Guarde bem!'); } catch (e) {}
-                return true;
-            }
-            if (salvo && senhaDigitada === salvo) {
-                state.config.senha = await hashSenhaPDV(senhaDigitada);
-                saveData();
-                return true;
-            }
-            return false;
+            if (!/^[0-9a-f]{64}$/.test(salvo)) salvo = PDV_SENHA_HASH;
+            return (await hashSenhaPDV(senhaDigitada)) === salvo;
         }
 
         // Migração: a senha padrão antiga em texto claro vira o hash da senha atual.
         function migrarSenhaPDV() {
             try {
-                if (state.config && false) {
+                if (!state.config) state.config = {};
+                if (!/^[0-9a-f]{64}$/.test(state.config.senha || '')) {
                     state.config.senha = PDV_SENHA_HASH;
+                    if (typeof state.config.senhaAdminAtualizadoEm !== 'number') state.config.senhaAdminAtualizadoEm = 0;
                     saveData();
                 }
             } catch (e) {}
@@ -9743,9 +9733,12 @@
         // desativadas, financeiro, custos, precosCustom, metaLucro,
         // balcao, excluidos): alterou num celular, aparece no outro
         // sem recarregar. Último que salvou vence, por área.
-        // NÃO sincroniza: senha (nem hash), token GitHub, pareamento
+        // NÃO sincroniza: token GitHub, pareamento
         // Bluetooth/impressora, som de presença, códigos de bônus
         // gerados (credencial/uso único) — ficam no aparelho.
+        // Exceção Super-10: o HASH da senha do admin sincroniza na
+        // área segurancaAdmin (super10/pdvConfig), para a mesma
+        // senha valer em todos os celulares, como no CAMISA11.
         // Migração: nuvem vazia só é semeada por aparelho que já tem
         // dados salvos; aparelho novo/zerado nunca apaga a nuvem e
         // recebe tudo dela. Dado local velho não sobrescreve nuvem
@@ -9812,10 +9805,14 @@
         function pdvSyncColetar() {
             try { aplicarRegistroFotosCardapio(state.CARDAPIO); } catch (e) {}
             var config = pdvSyncClone(state.config || {});
-            delete config.senha; // senha nunca sai do aparelho
+            delete config.senha; // hash do admin vai só na área segurancaAdmin
             var custos = {};
             try { custos = { fixos: custosState.fixos, diasAbertos: custosState.diasAbertos, ingredientes: custosState.ingredientes, fichas: custosState.fichas }; } catch (e) {}
             return {
+                segurancaAdmin: {
+                    senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : PDV_SENHA_HASH),
+                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0
+                },
                 geral: config,
                 cardapio: pdvSyncClone(state.CARDAPIO || []),
                 bordas: pdvSyncClone(state.bordas || []),
@@ -9845,8 +9842,21 @@
             if (dados === undefined || dados === null) return;
             pdvSync.aplicando = true;
             try {
-                if (area === 'geral') {
+                if (area === 'segurancaAdmin') {
+                    // Senha do admin compartilhada: só o hash, e só
+                    // entra se for igual ou mais nova que a deste
+                    // aparelho (troca feita em outro celular vale aqui;
+                    // aparelho velho não desfaz a troca).
+                    var emRemoto = (typeof dados.atualizadoEm === 'number') ? dados.atualizadoEm : 0;
+                    var emLocal = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0;
+                    if (/^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
+                        if (!state.config) state.config = {};
+                        state.config.senha = dados.senhaHash;
+                        state.config.senhaAdminAtualizadoEm = emRemoto;
+                    }
+                } else if (area === 'geral') {
                     var senhaLocal = state.config ? state.config.senha : undefined;
+                    var senhaEmLocal = state.config ? state.config.senhaAdminAtualizadoEm : undefined;
                     var dadosGeral = pdvSyncClone(dados);
                     // Firebase apaga lista vazia: sem o campo, vale
                     // "nenhum sabor fora" (liberou todas no outro
@@ -9854,6 +9864,7 @@
                     if (dadosGeral.super10 && dadosGeral.super10.promoTresSaboresFora === undefined) dadosGeral.super10.promoTresSaboresFora = [];
                     state.config = Object.assign({}, state.config, dadosGeral);
                     if (senhaLocal !== undefined) state.config.senha = senhaLocal;
+                    if (senhaEmLocal !== undefined) state.config.senhaAdminAtualizadoEm = senhaEmLocal;
                     var set = function(id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = (v === undefined || v === null) ? '' : v; };
                     set('configNome', state.config.nome); set('configTel', state.config.telefone);
                     set('configEnd', state.config.endereco); set('configWhatsComanda', state.config.whatsappComanda);
@@ -10041,6 +10052,13 @@
                 if (!primeira && (reg.em || 0) <= (pdvSync.aplicadoEm[area] || 0)) return;
                 var hashNuvem = pdvSyncHash(reg.dados);
                 if (hashNuvem === pdvSyncHash(fotoLocal[area])) { pdvSync.aplicadoEm[area] = reg.em || 0; return; }
+                // Senha do admin: troca local mais nova (carimbo do
+                // próprio dado) nunca é desfeita por nuvem velha.
+                if (area === 'segurancaAdmin' && fotoLocal[area] &&
+                    (fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0)) {
+                    pdvSync.fila[area] = true;
+                    return;
+                }
                 // Edição offline pendente mais nova que a nuvem sobe;
                 // senão a nuvem vence (local velho não sobrescreve).
                 var pend = pendentesMeta[area];
@@ -17327,15 +17345,18 @@
                 return;
             }
 
-            // A senha é guardada só como SHA-256, nunca em texto claro.
+            // A senha é guardada só como SHA-256, nunca em texto claro,
+            // e o hash sincroniza para os outros celulares.
             state.config.senha = await hashSenhaPDV(newPass);
+            state.config.senhaAdminAtualizadoEm = Date.now();
             saveData();
+            try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
 
             document.getElementById('oldPass').value = '';
             document.getElementById('newPass').value = '';
             document.getElementById('confirmPass').value = '';
 
-            showToast('Senha alterada com sucesso!');
+            showToast('Senha alterada com sucesso! Vale em todos os celulares.');
         }
 
         // ==========================================
