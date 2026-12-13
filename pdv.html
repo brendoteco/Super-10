@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-13c -->
+<!-- PDV-VERSAO: 2026-12-13d -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -4160,8 +4160,8 @@
             <div class="bloqueio-logo">🍕</div>
             <h1>PIZZARIA SUPER 10 DELÍCIA</h1>
             <p id="textoBloqueio">Digite a senha para entrar no PDV</p>
-            <input type="password" id="senhaBloqueio" placeholder="Senha" autocomplete="off" onkeydown="if(event.key==='Enter') desbloquearPDV()">
-            <input type="password" id="senhaBloqueioConfirmar" placeholder="Confirme a senha" autocomplete="off" style="display:none;margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearPDV()">
+            <input type="password" id="senhaBloqueio" placeholder="Senha" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') desbloquearPDV()">
+            <input type="password" id="senhaBloqueioConfirmar" placeholder="Confirme a senha" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="display:none;margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearPDV()">
             <button id="botaoBloqueio" onclick="desbloquearPDV()">Entrar</button>
             <div id="erroBloqueio" style="display:none;">Senha incorreta. Tente de novo.</div>
             <div id="sucessoBloqueio" style="display:none;color:#2ECC71;font-size:14px;font-weight:800;margin-top:12px;">Senha criada ✓</div>
@@ -4170,7 +4170,7 @@
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12c — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12d — senha de acesso</div>
         </div>
     </div>
 
@@ -4184,7 +4184,7 @@
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-13c';
+        var VERSAO_ATUAL = '2026-12-13d';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4206,7 +4206,7 @@
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 13/12c — senha de acesso';
+            if (linha) linha.textContent = 'Versão 13/12d — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -6928,6 +6928,12 @@
         // carimbo maior, sincroniza entre celulares e nunca é
         // desfeita pela senha definida.
         var PDV_SENHA_REINICIO_VERSAO = 2026121304;
+        // Instante da definição da senha de acesso (13/12/2026).
+        // Troca consciente posterior tem origem 'troca' e carimbo
+        // maior que este; qualquer outro registro (fila antiga
+        // carimbada com a versão nova, carimbo futuro sem origem)
+        // NÃO é troca comprovável e nunca sobrescreve a definida.
+        var PDV_SENHA_DEFINIDA_EM = 1797158520000;
         var PDV_SENHA_DEFINIDA_HASH = 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2';
 
         let state = {
@@ -6962,6 +6968,7 @@
                 // 0 de propósito: estado salvo antigo, sem o campo,
                 // não pode herdar a versão nova no merge do loadData.
                 senhaAdminVersao: 0,
+                senhaAdminOrigem: '',
                 larguraPapel: 32,
                 whatsappComanda: '',
                 super10: {
@@ -9755,6 +9762,9 @@
         // Confere a senha digitada com a senha atual (modelo de hash).
         // Migra sozinha senhas antigas guardadas em texto claro.
         async function conferirSenhaPDV(senhaDigitada) {
+            // Teclado do celular pode acrescentar espaço no fim:
+            // espaço nas pontas nunca faz parte da senha.
+            senhaDigitada = String(senhaDigitada == null ? '' : senhaDigitada).trim();
             migrarSenhaPDV();
             var salvo = (state.config && state.config.senha) || '';
             if (!/^[0-9a-f]{64}$/.test(salvo)) return false; // sem hash válido, nada entra
@@ -9794,13 +9804,23 @@
                 if (!state.config) state.config = {};
                 var versao = versaoSenhaAdmin(state.config.senhaAdminVersao);
                 var hashValido = /^[0-9a-f]{64}$/.test(state.config.senha || '');
-                if (versao < PDV_SENHA_REINICIO_VERSAO || !hashValido) {
+                var emAtual = (typeof state.config.senhaAdminAtualizadoEm === 'number' && isFinite(state.config.senhaAdminAtualizadoEm))
+                    ? state.config.senhaAdminAtualizadoEm : 0;
+                // Só é troca consciente comprovável quem tem origem
+                // 'troca' E carimbo posterior à definição. Hash
+                // diferente sem isso é registro antigo/fila velha
+                // carimbada com a versão nova: volta a definida.
+                var trocaComprovavel = hashValido && versao >= PDV_SENHA_REINICIO_VERSAO &&
+                    state.config.senhaAdminOrigem === 'troca' && emAtual > PDV_SENHA_DEFINIDA_EM;
+                if (!trocaComprovavel) {
                     var mudou = state.config.senha !== PDV_SENHA_DEFINIDA_HASH ||
                         versao !== PDV_SENHA_REINICIO_VERSAO ||
-                        state.config.senhaAdminAtualizadoEm !== 0;
+                        state.config.senhaAdminAtualizadoEm !== PDV_SENHA_DEFINIDA_EM ||
+                        state.config.senhaAdminOrigem !== 'definida';
                     state.config.senha = PDV_SENHA_DEFINIDA_HASH;
-                    state.config.senhaAdminAtualizadoEm = 0;
+                    state.config.senhaAdminAtualizadoEm = PDV_SENHA_DEFINIDA_EM;
                     state.config.senhaAdminVersao = PDV_SENHA_REINICIO_VERSAO;
+                    state.config.senhaAdminOrigem = 'definida';
                     if (mudou) {
                         // Sessão de versão anterior não fica "já
                         // desbloqueada": a abertura pede a senha
@@ -9851,7 +9871,7 @@
         async function desbloquearPDV() {
             var input = document.getElementById('senhaBloqueio');
             var erro = document.getElementById('erroBloqueio');
-            var senha = input ? input.value : '';
+            var senha = input ? String(input.value || '').trim() : '';
             var mostrarErro = function(texto) {
                 if (erro) { erro.textContent = texto; erro.style.display = 'block'; }
                 if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
@@ -9862,7 +9882,7 @@
             }
             if (senhaAdminPrecisaCriar()) {
                 var confirmar = document.getElementById('senhaBloqueioConfirmar');
-                var confirmacao = confirmar ? confirmar.value : '';
+                var confirmacao = confirmar ? String(confirmar.value || '').trim() : '';
                 if (!senha || senha.length < 4) { mostrarErro('Crie uma senha com pelo menos 4 caracteres.'); return; }
                 if (senha !== confirmacao) {
                     mostrarErro('A confirmação não confere com a senha. Tente de novo.');
@@ -9875,6 +9895,7 @@
                 state.config.senha = novoHash;
                 state.config.senhaAdminVersao = Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin(state.config.senhaAdminVersao));
                 state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
+                state.config.senhaAdminOrigem = 'troca';
                 saveData();
                 try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
                 if (input) input.value = '';
@@ -9895,7 +9916,7 @@
             if (!senha) { mostrarErro('Digite a senha.'); return; }
             var ok = false;
             try { ok = await conferirSenhaPDV(senha); } catch (e) { ok = false; }
-            if (!ok) { mostrarErro('Senha incorreta. Tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 13/12d). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -9995,7 +10016,8 @@
                 segurancaAdmin: {
                     senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : ''),
                     atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0,
-                    versao: Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin((state.config || {}).senhaAdminVersao))
+                    versao: versaoSenhaAdmin((state.config || {}).senhaAdminVersao),
+                    origem: ((state.config || {}).senhaAdminOrigem === 'troca') ? 'troca' : 'definida'
                 },
                 geral: config,
                 cardapio: pdvSyncClone(state.CARDAPIO || []),
@@ -10042,18 +10064,23 @@
                     // ressuscita. Senha criada nesta versão em outro
                     // celular entra aqui (passa a pedir essa); já tendo
                     // senha, só troca igual/mais nova na mesma versão.
-                    if (versaoRemota >= PDV_SENHA_REINICIO_VERSAO && /^[0-9a-f]{64}$/.test(dados.senhaHash || '') &&
-                        (versaoRemota > versaoLocal || !localTemSenha || emRemoto >= emLocal)) {
+                    var trocaRemotaComprovavel = versaoRemota >= PDV_SENHA_REINICIO_VERSAO &&
+                        /^[0-9a-f]{64}$/.test(dados.senhaHash || '') &&
+                        dados.origem === 'troca' && emRemoto > PDV_SENHA_DEFINIDA_EM;
+                    if (trocaRemotaComprovavel &&
+                        (state.config.senhaAdminOrigem !== 'troca' || emRemoto > emLocal)) {
                         if (!state.config) state.config = {};
                         state.config.senha = dados.senhaHash;
                         state.config.senhaAdminAtualizadoEm = emRemoto;
                         state.config.senhaAdminVersao = versaoRemota;
+                        state.config.senhaAdminOrigem = 'troca';
                         try { atualizarTelaBloqueioSenha(); } catch (e) {}
                     }
                 } else if (area === 'geral') {
                     var senhaLocal = state.config ? state.config.senha : undefined;
                     var senhaEmLocal = state.config ? state.config.senhaAdminAtualizadoEm : undefined;
                     var senhaVersaoLocal = state.config ? state.config.senhaAdminVersao : undefined;
+                    var senhaOrigemLocal = state.config ? state.config.senhaAdminOrigem : undefined;
                     var dadosGeral = pdvSyncClone(dados);
                     // Firebase apaga lista vazia: sem o campo, vale
                     // "nenhum sabor fora" (liberou todas no outro
@@ -10063,6 +10090,7 @@
                     if (senhaLocal !== undefined) state.config.senha = senhaLocal;
                     if (senhaEmLocal !== undefined) state.config.senhaAdminAtualizadoEm = senhaEmLocal;
                     if (senhaVersaoLocal !== undefined) state.config.senhaAdminVersao = senhaVersaoLocal;
+                    if (senhaOrigemLocal !== undefined) state.config.senhaAdminOrigem = senhaOrigemLocal;
                     var set = function(id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = (v === undefined || v === null) ? '' : v; };
                     set('configNome', state.config.nome); set('configTel', state.config.telefone);
                     set('configEnd', state.config.endereco); set('configWhatsComanda', state.config.whatsappComanda);
@@ -10242,7 +10270,10 @@
             areas.forEach(function(area) {
                 var reg = nuvem[area];
                 if (!reg || reg.dados === undefined) {
-                    if (primeira && temDadosLocais) pdvSync.fila[area] = true; // migração inicial
+                    // segurancaAdmin ausente na nuvem sempre semeia
+                    // (senha definida/troca já migrada localmente);
+                    // demais áreas só na migração inicial com dados.
+                    if (area === 'segurancaAdmin' || (primeira && temDadosLocais)) pdvSync.fila[area] = true;
                     return;
                 }
                 pdvSync.nuvemHashes[area] = pdvSyncHash(reg.dados);
@@ -10255,13 +10286,21 @@
                 // o estado corrigido deste aparelho volta para a
                 // nuvem. Na mesma versão, troca local mais nova
                 // também nunca é desfeita por nuvem velha.
-                if (area === 'segurancaAdmin' && fotoLocal[area] &&
-                    (versaoSenhaAdmin(fotoLocal[area].versao) > versaoSenhaAdmin(reg.dados && reg.dados.versao) ||
-                     (versaoSenhaAdmin(reg.dados && reg.dados.versao) >= PDV_SENHA_REINICIO_VERSAO &&
-                      fotoLocal[area].senhaHash &&
-                      (fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0)))) {
-                    pdvSync.fila[area] = true;
-                    return;
+                if (area === 'segurancaAdmin' && fotoLocal[area]) {
+                    var remotoTrocaOk = versaoSenhaAdmin(reg.dados && reg.dados.versao) >= PDV_SENHA_REINICIO_VERSAO &&
+                        reg.dados && reg.dados.origem === 'troca' &&
+                        ((reg.dados && reg.dados.atualizadoEm) || 0) > PDV_SENHA_DEFINIDA_EM &&
+                        /^[0-9a-f]{64}$/.test((reg.dados && reg.dados.senhaHash) || '');
+                    var localTrocaOk = fotoLocal[area].origem === 'troca' &&
+                        (fotoLocal[area].atualizadoEm || 0) > PDV_SENHA_DEFINIDA_EM;
+                    // Remoto sem origem de troca comprovável (fila
+                    // antiga carimbada, carimbo futuro) nunca entra:
+                    // o estado local corrigido volta para a nuvem.
+                    // Troca remota mais velha que a local também não.
+                    if (!remotoTrocaOk || (localTrocaOk && (fotoLocal[area].atualizadoEm || 0) >= ((reg.dados && reg.dados.atualizadoEm) || 0))) {
+                        if (pdvSyncHash(reg.dados) !== pdvSyncHash(fotoLocal[area])) pdvSync.fila[area] = true;
+                        return;
+                    }
                 }
                 // Edição offline pendente mais nova que a nuvem sobe;
                 // senão a nuvem vence (local velho não sobrescreve).
@@ -17527,9 +17566,9 @@
         }
 
         async function changePassword() {
-            const oldPass = document.getElementById('oldPass').value;
-            const newPass = document.getElementById('newPass').value;
-            const confirmPass = document.getElementById('confirmPass').value;
+            const oldPass = String(document.getElementById('oldPass').value || '').trim();
+            const newPass = String(document.getElementById('newPass').value || '').trim();
+            const confirmPass = String(document.getElementById('confirmPass').value || '').trim();
 
             if (!oldPass) {
                 showToast('Digite a senha atual.', 'error');
@@ -17554,6 +17593,7 @@
             state.config.senha = await hashSenhaPDV(newPass);
             state.config.senhaAdminVersao = Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin(state.config.senhaAdminVersao));
             state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
+            state.config.senhaAdminOrigem = 'troca';
             saveData();
             try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
 
