@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-13f -->
+<!-- PDV-VERSAO: 2026-12-13g -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -4170,7 +4170,7 @@
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12f — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12g — senha de acesso</div>
         </div>
     </div>
 
@@ -4184,7 +4184,7 @@
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-13f';
+        var VERSAO_ATUAL = '2026-12-13g';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4206,7 +4206,7 @@
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 13/12f — senha de acesso';
+            if (linha) linha.textContent = 'Versão 13/12g — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -9941,7 +9941,7 @@
                 // não depende de Firebase, saveData nem do state.
                 try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
             }
-            if (!ok) { mostrarErro('Senha incorreta (versão 13/12f). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 13/12g). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -9951,7 +9951,7 @@
             try { iniciarFirebasePDV(); } catch (e) {}
             } catch (e) {
                 try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
-                mostrarErro('Algo falhou ao entrar (versão 13/12f). Feche e abra o PDV e tente de novo.');
+                mostrarErro('Algo falhou ao entrar (versão 13/12g). Feche e abra o PDV e tente de novo.');
             }
         }
 
@@ -24371,6 +24371,7 @@ var ASSINATURA_AVISO_DIAS = 5;
 var ASSINATURA_PIX_CHAVE = '+5561998549408';
 var ASSINATURA_PIX_NOME = 'Bruno';
 var ASSINATURA_PIX_CIDADE = 'Brasilia';
+var ASSINATURA_SENHA_LIBERACAO_HASH = '89ad9eddff4a7f5f5acf92e96ad75f4eaa971022cb70a56ff7ceaae481245804'; // senha de liberação do Bruno (só o hash)
 (function(){
   var KEY='super10_assinatura_v1';
   function ler(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}} }
@@ -24393,7 +24394,7 @@ var ASSINATURA_PIX_CIDADE = 'Brasilia';
       +'<code style="display:block;word-break:break-all;background:#f3f3f3;border-radius:8px;padding:10px;font-size:11px;text-align:left">'+pixPayload()+'</code>'
       +'<button id="s10CopiarPix" style="margin:10px 0;padding:10px 18px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700">Copiar Pix copia e cola</button>'
       +'<div style="border-top:1px solid #ddd;padding-top:12px;margin-top:6px"><p style="font-size:12px;color:#555">Liberação manual (Bruno, após conferir o Pix):</p>'
-      +'<input id="s10SenhaLib" type="password" placeholder="'+(d.senhaHash?'Senha de liberação':'Crie a senha de liberação (Bruno)')+'" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
+      +'<input id="s10SenhaLib" type="password" placeholder="Senha de liberação" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">'
       +'<button id="s10Liberar" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:700">Liberar por 30 dias</button>'
       +(vencido?'':'<button id="s10Fechar" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;background:#eee">Continuar usando</button>')
       +'</div></div>';
@@ -24404,8 +24405,8 @@ var ASSINATURA_PIX_CIDADE = 'Brasilia';
       var senha=document.getElementById('s10SenhaLib').value||'';
       if(senha.length<4){alert('Digite a senha de liberação.');return}
       var h=await hash(senha); var atual=ler();
-      if(atual.senhaHash && h!==atual.senhaHash){alert('Senha de liberação incorreta.');return}
-      atual.senhaHash=h; atual.pagoAte=Math.max(Date.now(),vencimento(atual))+30*86400000;
+      if(h!==ASSINATURA_SENHA_LIBERACAO_HASH){alert('Senha de liberação incorreta.');return}
+      delete atual.senhaHash; atual.pagoAte=Math.max(Date.now(),vencimento(atual))+30*86400000;
       gravar(atual); el.remove(); alert('✅ Liberado por 30 dias!');
     };
   }
