@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-13d -->
+<!-- PDV-VERSAO: 2026-12-13e -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -4170,7 +4170,7 @@
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12d — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12e — senha de acesso</div>
         </div>
     </div>
 
@@ -4184,7 +4184,7 @@
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-13d';
+        var VERSAO_ATUAL = '2026-12-13e';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4206,7 +4206,7 @@
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 13/12d — senha de acesso';
+            if (linha) linha.textContent = 'Versão 13/12e — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -6935,6 +6935,22 @@
         // NÃO é troca comprovável e nunca sobrescreve a definida.
         var PDV_SENHA_DEFINIDA_EM = 1797158520000;
         var PDV_SENHA_DEFINIDA_HASH = 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2';
+
+        // Bordas padrão do Super 10 (preços zerados: o dono
+        // precifica em Config > Bordas). Sem esta definição o
+        // script principal abortava antes de inicializar o state
+        // e a tela de bloqueio travava sem mostrar erro.
+        const DEFAULT_BORDAS = [
+            { id: 'sem', nome: 'Sem Borda', preco: 0 },
+            { id: 'catupiry', nome: 'Catupiry', preco: 0 },
+            { id: 'cheddar', nome: 'Cheddar', preco: 0 },
+            { id: 'chocolate', nome: 'Chocolate', preco: 0 },
+            { id: 'goiabada', nome: 'Goiabada', preco: 0 },
+            { id: 'cream', nome: 'Cream Cheese', preco: 0 },
+            { id: 'presunto_queijo', nome: 'Presunto e Queijo', preco: 0 },
+            { id: 'calabresa_queijo', nome: 'Calabresa e Queijo', preco: 0 },
+            { id: 'doce_leite', nome: 'Doce de Leite', preco: 0 }
+        ];
 
         let state = {
             comandas: [],
@@ -9876,6 +9892,9 @@
                 if (erro) { erro.textContent = texto; erro.style.display = 'block'; }
                 if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
             };
+            // Blindagem: qualquer exceção aqui vira erro VISÍVEL na
+            // tela, nunca silêncio com o campo preenchido.
+            try {
             if (!window.crypto || !crypto.subtle) {
                 mostrarErro('Não foi possível verificar a senha neste navegador. Abra o PDV pelo link https.');
                 return;
@@ -9916,14 +9935,24 @@
             if (!senha) { mostrarErro('Digite a senha.'); return; }
             var ok = false;
             try { ok = await conferirSenhaPDV(senha); } catch (e) { ok = false; }
-            if (!ok) { mostrarErro('Senha incorreta (versão 13/12d). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) {
+                // Reserva: a senha definida entra mesmo se estado/
+                // sincronização estiverem quebrados — conferir ela
+                // não depende de Firebase, saveData nem do state.
+                try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
+            }
+            if (!ok) { mostrarErro('Senha incorreta (versão 13/12e). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
             esconderTelaBloqueio();
             // O ouvinte do Firebase já começa ao abrir a página (mesmo
             // bloqueado); aqui é só garantia, sem duplicar a escuta.
-            iniciarFirebasePDV();
+            try { iniciarFirebasePDV(); } catch (e) {}
+            } catch (e) {
+                try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
+                mostrarErro('Algo falhou ao entrar (versão 13/12e). Feche e abra o PDV e tente de novo.');
+            }
         }
 
 
