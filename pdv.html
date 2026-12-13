@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PDV-VERSAO: 2026-12-13a -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -4169,9 +4170,82 @@
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 13/12 — primeiro acesso</div>
         </div>
     </div>
 
+    <script>
+    // AUTO-ATUALIZAÇÃO do PDV (13/12/2026): o celular pode segurar
+    // uma versão velha em cache e o Bruno ver tela antiga. Ao abrir,
+    // confere sem cache a versão do próprio arquivo no servidor
+    // (marcador PDV-VERSAO no topo) e, se houver versão nova,
+    // recarrega UMA vez com parâmetro novo. Trava anti-loop por
+    // sessão, não apaga dado nenhum e não interrompe comanda em
+    // edição com o PDV desbloqueado. Se a conferência falhar
+    // (sem internet etc.), segue normal na versão atual.
+    (function autoAtualizarPDV() {
+        var VERSAO_ATUAL = '2026-12-13a';
+        window.PDV_VERSAO = VERSAO_ATUAL;
+        var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
+
+        function extrairVersao(texto) {
+            var m = /PDV-VERSAO:\s*([0-9A-Za-z._-]+)/.exec(texto || '');
+            return m ? m[1] : '';
+        }
+        // Decisão pura (testável): recarregar só com versão remota
+        // diferente, sem repetir tentativa na mesma sessão e sem
+        // interromper edição de comanda com o PDV desbloqueado.
+        function decidir(remota, atual, jaTentou, editandoDesbloqueado) {
+            if (!remota) return 'sem-marcador';
+            if (remota === atual) return 'atual';
+            if (jaTentou === remota) return 'ja-tentou';
+            if (editandoDesbloqueado) return 'editando';
+            return 'recarregar';
+        }
+        window.__pdvAutoUpdate = { versaoAtual: VERSAO_ATUAL, extrairVersao: extrairVersao, decidir: decidir };
+
+        try {
+            var linha = document.getElementById('versaoBloqueio');
+            if (linha) linha.textContent = 'Versão 13/12 — primeiro acesso';
+        } catch (e) {}
+
+        function editandoComandaDesbloqueado() {
+            try {
+                if (sessionStorage.getItem('super10_pdv_desbloqueado_v1') !== '1') return false;
+                var dados = JSON.parse(localStorage.getItem('super10_pdv_pro_data_v3') || 'null');
+                var pedido = dados && dados.pedidoEmAndamento;
+                return !!(pedido && pedido.ativo && pedido.itens && pedido.itens.length > 0);
+            } catch (e) { return false; }
+        }
+
+        function conferir() {
+            try {
+                if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
+                var controle = ('AbortController' in window) ? new AbortController() : null;
+                var timer = controle ? setTimeout(function () { try { controle.abort(); } catch (e) {} }, 6000) : null;
+                fetch(location.pathname + '?conferir=' + Date.now(), {
+                    cache: 'no-store',
+                    signal: controle ? controle.signal : undefined
+                }).then(function (resposta) {
+                    if (timer) clearTimeout(timer);
+                    if (!resposta || !resposta.ok) return null;
+                    return resposta.text();
+                }).then(function (texto) {
+                    if (!texto) return;
+                    var remota = extrairVersao(texto);
+                    var jaTentou = '';
+                    try { jaTentou = sessionStorage.getItem(CHAVE_TENTATIVA) || ''; } catch (e) {}
+                    if (decidir(remota, VERSAO_ATUAL, jaTentou, editandoComandaDesbloqueado()) !== 'recarregar') return;
+                    try { sessionStorage.setItem(CHAVE_TENTATIVA, remota); } catch (e) {}
+                    var url = new URL(location.href);
+                    url.searchParams.set('atualizado', remota);
+                    location.replace(url.toString());
+                }).catch(function () { if (timer) clearTimeout(timer); });
+            } catch (e) {}
+        }
+        conferir();
+    })();
+    </script>
 
     <!-- ÁREA DO MOTOBOY: só as entregas (endereço, taxa, telefone,
          valor a receber). Sem comandas, itens, config ou caixa. -->
