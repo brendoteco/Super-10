@@ -7859,13 +7859,7 @@
         </div>
     </div>
 
-    <div class="categories" id="categories" role="tablist">
-        <button class="category-btn active" onclick="filterCategory('todos')" role="tab" aria-selected="true">Todos</button>
-        <button class="category-btn" onclick="filterCategory('chef')" role="tab" aria-selected="false">👨‍🍳 Pizzas Chef</button>
-        <button class="category-btn" onclick="filterCategory('pizzas')" role="tab" aria-selected="false">🍕 Pizzas Tradicionais</button>
-        <button class="category-btn" onclick="filterCategory('doces')" role="tab" aria-selected="false">🍫 Pizzas Doces</button>
-        <button class="category-btn" onclick="filterCategory('bebidas')" role="tab" aria-selected="false">🥤 Bebidas</button>
-    </div>
+    <div class="categories" id="categories" role="tablist"></div>
 
             <div class="search-box" style="margin: 0 0 16px 0;">
                 <input type="text" id="searchInput" placeholder="Buscar no cardápio..." onkeyup="handleSearch(event)" aria-label="Buscar no cardápio" autocomplete="off">
@@ -8732,7 +8726,7 @@
     }
     function promoTresPizzasElegiveis() {
         return ((typeof CARDAPIO !== 'undefined' && Array.isArray(CARDAPIO)) ? CARDAPIO : []).filter(function(p) {
-            return p && p.categoria !== 'bebidas' && p.ativo !== false && p.ativa !== false &&
+            return p && ehCategoriaPizzaSuper10(p.categoria) && p.ativo !== false && p.ativa !== false &&
                 Number(p.precoGrande) > 0 && !promoTresSaborFora(p);
         });
     }
@@ -8850,6 +8844,20 @@
     // editado no PDV (pdv.html) e gravado no Firebase
     // (super10/cardapio); este arquivo é só a reserva.
     // ==========================================
+
+    // ===== Categorias do cardápio Super 10 (ordem do cardápio dele) =====
+    var CATEGORIAS_SUPER10 = [{"id": "pizzas", "rotulo": "Pizzas Salgadas", "icone": "🍕"}, {"id": "doces", "rotulo": "Pizzas Doces", "icone": "🍫"}, {"id": "hamburguer", "rotulo": "Hambúrguer", "icone": "🍔"}, {"id": "hotdog", "rotulo": "Hot Dog", "icone": "🌭"}, {"id": "batata", "rotulo": "Batata Frita", "icone": "🍟"}, {"id": "macarrao", "rotulo": "Monte seu Macarrão", "icone": "🍝"}, {"id": "caldo", "rotulo": "Caldo", "icone": "🍲"}, {"id": "pastel", "rotulo": "Pastel", "icone": "🥟"}, {"id": "acai", "rotulo": "Açaí", "icone": "🫐"}, {"id": "sobremesas", "rotulo": "Sobremesas", "icone": "🍮"}, {"id": "bebidas", "rotulo": "Bebidas", "icone": "🥤"}, {"id": "suco", "rotulo": "Suco Natural", "icone": "🧃"}];
+    var CATEGORIAS_PIZZA_SUPER10 = ['pizzas', 'doces', 'chef'];
+    function categoriaInfoSuper10(id) {
+        return CATEGORIAS_SUPER10.filter(function (c) { return c.id === id; })[0] ||
+            { id: id || '', rotulo: String(id || 'Outros'), icone: '🍽️' };
+    }
+    function ehCategoriaPizzaSuper10(cat) { return CATEGORIAS_PIZZA_SUPER10.indexOf(cat) !== -1; }
+    function ehItemPizzaSuper10(item) { return !!item && ehCategoriaPizzaSuper10(item.categoria); }
+    function ordemCategoriaSuper10(cat) {
+        for (var i = 0; i < CATEGORIAS_SUPER10.length; i++) if (CATEGORIAS_SUPER10[i].id === cat) return i;
+        return 99;
+    }
     let CARDAPIO = [
             {
                         "id": 1,
@@ -9033,274 +9041,311 @@
             },
             {
                         "id": 21,
-                        "nome": "X-super 10 (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-super 10",
+                        "categoria": "hamburguer",
                         "preco": 21,
-                        "precoGrande": 21,
                         "descricao": "Pão, 2 hambúrgueres, ovo, queijo, presunto, catupiry, cheddar, milho, bacon, batata palha, alface e tomate."
             },
             {
                         "id": 22,
-                        "nome": "X-frango (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-frango",
+                        "categoria": "hamburguer",
                         "preco": 15,
-                        "precoGrande": 15,
                         "descricao": "Pão, hambúrguer, ovo, frango, presunto, queijo, catupiry, alface e tomate."
             },
             {
                         "id": 23,
-                        "nome": "X-bacon (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-bacon",
+                        "categoria": "hamburguer",
                         "preco": 16,
-                        "precoGrande": 16,
                         "descricao": "Pão, hambúrguer, ovo, queijo, presunto, bacon, alface e tomate."
             },
             {
                         "id": 24,
-                        "nome": "X-calabresa (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-calabresa",
+                        "categoria": "hamburguer",
                         "preco": 14,
-                        "precoGrande": 14,
                         "descricao": "Pão, hambúrguer, ovo, calabresa, queijo, presunto, alface e tomate."
             },
             {
                         "id": 25,
-                        "nome": "X-salada (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-salada",
+                        "categoria": "hamburguer",
                         "preco": 11,
-                        "precoGrande": 11,
                         "descricao": "Pão, hambúrguer, queijo, milho, batata palha, alface e tomate."
             },
             {
                         "id": 26,
-                        "nome": "X-tudo (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-tudo",
+                        "categoria": "hamburguer",
                         "preco": 12,
-                        "precoGrande": 12,
                         "descricao": "Pão, hambúrguer, ovo, queijo, presunto, batata palha, alface e tomate."
             },
             {
                         "id": 27,
-                        "nome": "X-egg (Hambúrguer)",
-                        "categoria": "bebidas",
+                        "nome": "X-egg",
+                        "categoria": "hamburguer",
                         "preco": 9,
-                        "precoGrande": 9,
                         "descricao": "Pão, hambúrguer, ovo, cheddar, batata palha, alface e tomate."
             },
             {
                         "id": 28,
-                        "nome": "Dog na chapa (Hot Dog)",
-                        "categoria": "bebidas",
+                        "nome": "Dog na chapa",
+                        "categoria": "hotdog",
                         "preco": 9,
-                        "precoGrande": 9,
                         "descricao": "Pão, salsicha, queijo, milho, batata palha e catupiry."
             },
             {
                         "id": 29,
-                        "nome": "Dog calabresa (Hot Dog)",
-                        "categoria": "bebidas",
+                        "nome": "Dog calabresa",
+                        "categoria": "hotdog",
                         "preco": 12,
-                        "precoGrande": 12,
                         "descricao": "Pão, salsicha, calabresa, milho, ervilha, queijo, batata palha e catupiry."
             },
             {
                         "id": 30,
-                        "nome": "Dog carne de sol (Hot Dog)",
-                        "categoria": "bebidas",
+                        "nome": "Dog carne de sol",
+                        "categoria": "hotdog",
                         "preco": 20,
-                        "precoGrande": 20,
                         "descricao": "Pão, salsicha, carne de sol, catupiry e batata palha."
             },
             {
                         "id": 31,
-                        "nome": "Dog simples ao molho (Hot Dog)",
-                        "categoria": "bebidas",
+                        "nome": "Dog simples (ao molho)",
+                        "categoria": "hotdog",
                         "preco": 5,
-                        "precoGrande": 5,
                         "descricao": "Pão, molho vermelho, salsicha e batata palha."
             },
             {
                         "id": 32,
-                        "nome": "Dog completo ao molho (Hot Dog)",
-                        "categoria": "bebidas",
+                        "nome": "Dog completo (ao molho)",
+                        "categoria": "hotdog",
                         "preco": 8,
-                        "precoGrande": 8,
                         "descricao": "Pão, molho vermelho, salsicha, milho, tomate, batata palha e catupiry."
             },
             {
                         "id": 33,
-                        "nome": "Batata Frita Simples P",
-                        "categoria": "bebidas",
+                        "nome": "Batata Frita Simples",
+                        "categoria": "batata",
                         "preco": 10,
-                        "precoGrande": 10,
-                        "descricao": "Batata frita."
-            },
-            {
-                        "id": 34,
-                        "nome": "Batata Frita Simples G",
-                        "categoria": "bebidas",
-                        "preco": 15,
-                        "precoGrande": 15,
-                        "descricao": "Batata frita."
+                        "descricao": "Batata frita.",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "P",
+                                                "preco": 10
+                                    },
+                                    {
+                                                "rotulo": "G",
+                                                "preco": 15
+                                    }
+                        ]
             },
             {
                         "id": 35,
-                        "nome": "Batata Frita Completo P",
-                        "categoria": "bebidas",
+                        "nome": "Batata Frita Completo",
+                        "categoria": "batata",
                         "preco": 15,
-                        "precoGrande": 15,
-                        "descricao": "Batata frita, cheddar e calabresa."
-            },
-            {
-                        "id": 36,
-                        "nome": "Batata Frita Completo G",
-                        "categoria": "bebidas",
-                        "preco": 20,
-                        "precoGrande": 20,
-                        "descricao": "Batata frita, cheddar e calabresa."
+                        "descricao": "Batata frita, cheddar e calabresa.",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "P",
+                                                "preco": 15
+                                    },
+                                    {
+                                                "rotulo": "G",
+                                                "preco": 20
+                                    }
+                        ]
             },
             {
                         "id": 37,
-                        "nome": "Monte seu Macarrão P",
-                        "categoria": "bebidas",
+                        "nome": "Monte seu Macarrão",
+                        "categoria": "macarrao",
                         "preco": 18,
-                        "precoGrande": 18,
-                        "descricao": "Escolha tempero, molho e acompanhamentos na observação. Temperos: alho, cebola, pimentão, tomate, cebolinha, manjericão, pimenta do reino. Molhos: bolonhesa, branco, alho e óleo, sugo."
-            },
-            {
-                        "id": 38,
-                        "nome": "Monte seu Macarrão M",
-                        "categoria": "bebidas",
-                        "preco": 23,
-                        "precoGrande": 23,
-                        "descricao": "Escolha tempero, molho e acompanhamentos na observação. Temperos: alho, cebola, pimentão, tomate, cebolinha, manjericão, pimenta do reino. Molhos: bolonhesa, branco, alho e óleo, sugo."
+                        "descricao": "Monte do seu jeito: escolha tempero, molho e acompanhamentos.",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "P",
+                                                "preco": 18
+                                    },
+                                    {
+                                                "rotulo": "M",
+                                                "preco": 23
+                                    }
+                        ],
+                        "opcoes": [
+                                    {
+                                                "titulo": "Tempero",
+                                                "tipo": "multi",
+                                                "itens": [
+                                                            "Alho",
+                                                            "Cebola",
+                                                            "Pimentão",
+                                                            "Tomate",
+                                                            "Cebolinha",
+                                                            "Manjericão",
+                                                            "Pimenta do reino"
+                                                ]
+                                    },
+                                    {
+                                                "titulo": "Molho",
+                                                "tipo": "unico",
+                                                "obrigatorio": true,
+                                                "itens": [
+                                                            "Bolonhesa",
+                                                            "Branco",
+                                                            "Alho e óleo",
+                                                            "Sugo"
+                                                ]
+                                    },
+                                    {
+                                                "titulo": "Acompanhamento",
+                                                "tipo": "multi",
+                                                "itens": [
+                                                            "Azeitona",
+                                                            "Milho",
+                                                            "Ervilha",
+                                                            "Frango desfiado",
+                                                            "Queijo",
+                                                            "Ovo",
+                                                            "Bacon",
+                                                            "Calabresa",
+                                                            "Carne moída",
+                                                            "Catupiry",
+                                                            "Batata palha",
+                                                            "Cheddar"
+                                                ]
+                                    }
+                        ]
             },
             {
                         "id": 39,
-                        "nome": "Caldo de frango 200ml",
-                        "categoria": "bebidas",
+                        "nome": "Caldo de frango",
+                        "categoria": "caldo",
                         "preco": 8,
-                        "precoGrande": 8,
-                        "descricao": ""
-            },
-            {
-                        "id": 40,
-                        "nome": "Caldo de frango 300ml",
-                        "categoria": "bebidas",
-                        "preco": 12,
-                        "precoGrande": 12,
-                        "descricao": ""
-            },
-            {
-                        "id": 41,
-                        "nome": "Caldo de frango 500ml",
-                        "categoria": "bebidas",
-                        "preco": 15,
-                        "precoGrande": 15,
-                        "descricao": ""
+                        "descricao": "",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "200ml",
+                                                "preco": 8
+                                    },
+                                    {
+                                                "rotulo": "300ml",
+                                                "preco": 12
+                                    },
+                                    {
+                                                "rotulo": "500ml",
+                                                "preco": 15
+                                    }
+                        ],
+                        "extras": [
+                                    {
+                                                "nome": "Adicional de ovo",
+                                                "preco": 2
+                                    }
+                        ]
             },
             {
                         "id": 42,
-                        "nome": "Caldo vaca atolada 200ml",
-                        "categoria": "bebidas",
+                        "nome": "Caldo vaca atolada",
+                        "categoria": "caldo",
                         "preco": 8,
-                        "precoGrande": 8,
-                        "descricao": ""
-            },
-            {
-                        "id": 43,
-                        "nome": "Caldo vaca atolada 300ml",
-                        "categoria": "bebidas",
-                        "preco": 12,
-                        "precoGrande": 12,
-                        "descricao": ""
-            },
-            {
-                        "id": 44,
-                        "nome": "Caldo vaca atolada 500ml",
-                        "categoria": "bebidas",
-                        "preco": 15,
-                        "precoGrande": 15,
-                        "descricao": ""
+                        "descricao": "",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "200ml",
+                                                "preco": 8
+                                    },
+                                    {
+                                                "rotulo": "300ml",
+                                                "preco": 12
+                                    },
+                                    {
+                                                "rotulo": "500ml",
+                                                "preco": 15
+                                    }
+                        ],
+                        "extras": [
+                                    {
+                                                "nome": "Adicional de ovo",
+                                                "preco": 2
+                                    }
+                        ]
             },
             {
                         "id": 45,
                         "nome": "Pastel de carne",
-                        "categoria": "bebidas",
+                        "categoria": "pastel",
                         "preco": 7,
-                        "precoGrande": 7,
                         "descricao": ""
             },
             {
                         "id": 46,
                         "nome": "Pastel de queijo",
-                        "categoria": "bebidas",
+                        "categoria": "pastel",
                         "preco": 7,
-                        "precoGrande": 7,
                         "descricao": ""
             },
             {
                         "id": 47,
                         "nome": "Pastel de carne com queijo",
-                        "categoria": "bebidas",
+                        "categoria": "pastel",
                         "preco": 7,
-                        "precoGrande": 7,
                         "descricao": ""
             },
             {
                         "id": 48,
-                        "nome": "Açaí 200ml",
-                        "categoria": "bebidas",
+                        "nome": "Açaí",
+                        "categoria": "acai",
                         "preco": 8,
-                        "precoGrande": 8,
-                        "descricao": "Acompanhamento incluso: leite em pó, amendoim, granola e leite condensado. Adicional de banana +R$2,00."
-            },
-            {
-                        "id": 49,
-                        "nome": "Açaí 300ml",
-                        "categoria": "bebidas",
-                        "preco": 13,
-                        "precoGrande": 13,
-                        "descricao": "Acompanhamento incluso: leite em pó, amendoim, granola e leite condensado. Adicional de banana +R$2,00."
-            },
-            {
-                        "id": 50,
-                        "nome": "Açaí 500ml",
-                        "categoria": "bebidas",
-                        "preco": 20,
-                        "precoGrande": 20,
-                        "descricao": "Acompanhamento incluso: leite em pó, amendoim, granola e leite condensado. Adicional de banana +R$2,00."
+                        "descricao": "Acompanhamento incluso: leite em pó, amendoim, granola e leite condensado.",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "200ml",
+                                                "preco": 8
+                                    },
+                                    {
+                                                "rotulo": "300ml",
+                                                "preco": 13
+                                    },
+                                    {
+                                                "rotulo": "500ml",
+                                                "preco": 20
+                                    }
+                        ],
+                        "extras": [
+                                    {
+                                                "nome": "Adicional de banana",
+                                                "preco": 2
+                                    }
+                        ]
             },
             {
                         "id": 51,
-                        "nome": "Pavê (Sobremesa)",
-                        "categoria": "bebidas",
+                        "nome": "Pavê",
+                        "categoria": "sobremesas",
                         "preco": 8.5,
-                        "precoGrande": 8.5,
                         "descricao": ""
             },
             {
                         "id": 52,
-                        "nome": "Bolo do pote (Sobremesa)",
-                        "categoria": "bebidas",
+                        "nome": "Bolo do pote",
+                        "categoria": "sobremesas",
                         "preco": 7,
-                        "precoGrande": 7,
                         "descricao": ""
             },
             {
                         "id": 53,
-                        "nome": "Mousse de maracujá (Sobremesa)",
-                        "categoria": "bebidas",
+                        "nome": "Mousse de maracujá",
+                        "categoria": "sobremesas",
                         "preco": 8,
-                        "precoGrande": 8,
                         "descricao": ""
             },
             {
                         "id": 54,
-                        "nome": "Bombom coco/brigadeiro (Sobremesa)",
-                        "categoria": "bebidas",
+                        "nome": "Bombom (coco, brigadeiro ou brigadeiro branco)",
+                        "categoria": "sobremesas",
                         "preco": 3.5,
-                        "precoGrande": 3.5,
                         "descricao": ""
             },
             {
@@ -9308,7 +9353,6 @@
                         "nome": "Coca-Cola 2L",
                         "categoria": "bebidas",
                         "preco": 12,
-                        "precoGrande": 12,
                         "descricao": ""
             },
             {
@@ -9316,7 +9360,6 @@
                         "nome": "Fanta Laranja 2L",
                         "categoria": "bebidas",
                         "preco": 12,
-                        "precoGrande": 12,
                         "descricao": ""
             },
             {
@@ -9324,7 +9367,6 @@
                         "nome": "Mineiro 2L",
                         "categoria": "bebidas",
                         "preco": 10,
-                        "precoGrande": 10,
                         "descricao": ""
             },
             {
@@ -9332,7 +9374,6 @@
                         "nome": "Mineiro 1,5L",
                         "categoria": "bebidas",
                         "preco": 8,
-                        "precoGrande": 8,
                         "descricao": ""
             },
             {
@@ -9340,7 +9381,6 @@
                         "nome": "Kuat 1,5L",
                         "categoria": "bebidas",
                         "preco": 7,
-                        "precoGrande": 7,
                         "descricao": ""
             },
             {
@@ -9348,7 +9388,6 @@
                         "nome": "Coca-Cola lata 310ml",
                         "categoria": "bebidas",
                         "preco": 5,
-                        "precoGrande": 5,
                         "descricao": ""
             },
             {
@@ -9356,7 +9395,6 @@
                         "nome": "Mineiro lata 350ml",
                         "categoria": "bebidas",
                         "preco": 5,
-                        "precoGrande": 5,
                         "descricao": ""
             },
             {
@@ -9364,7 +9402,6 @@
                         "nome": "Mineiro pitchula 250ml",
                         "categoria": "bebidas",
                         "preco": 3,
-                        "precoGrande": 3,
                         "descricao": ""
             },
             {
@@ -9372,7 +9409,6 @@
                         "nome": "Água sem gás 500ml",
                         "categoria": "bebidas",
                         "preco": 2.5,
-                        "precoGrande": 2.5,
                         "descricao": ""
             },
             {
@@ -9380,34 +9416,597 @@
                         "nome": "Água com gás 500ml",
                         "categoria": "bebidas",
                         "preco": 3,
-                        "precoGrande": 3,
                         "descricao": ""
             },
             {
                         "id": 65,
-                        "nome": "Suco natural 200ml",
-                        "categoria": "bebidas",
+                        "nome": "Suco natural",
+                        "categoria": "suco",
                         "preco": 8,
-                        "precoGrande": 8,
-                        "descricao": ""
-            },
-            {
-                        "id": 66,
-                        "nome": "Suco natural 300ml",
-                        "categoria": "bebidas",
-                        "preco": 12,
-                        "precoGrande": 12,
-                        "descricao": ""
-            },
-            {
-                        "id": 67,
-                        "nome": "Suco natural 500ml",
-                        "categoria": "bebidas",
-                        "preco": 15,
-                        "precoGrande": 15,
-                        "descricao": ""
+                        "descricao": "",
+                        "variacoes": [
+                                    {
+                                                "rotulo": "200ml",
+                                                "preco": 8
+                                    },
+                                    {
+                                                "rotulo": "300ml",
+                                                "preco": 12
+                                    },
+                                    {
+                                                "rotulo": "500ml",
+                                                "preco": 15
+                                    }
+                        ]
             }
 ];
+    let cardapioCarregado = true;
+    let cardapioVersao = '';
+    let configBordasVersao = '';
+    let configTaxasVersao = '';
+    let configLojaVersao = '';
+    const cardapioPronto = Promise.resolve();
+    // ==========================================
+    // ATUALIZAÇÃO AUTOMÁTICA DO CARDÁPIO
+    // O site verifica sozinho, a cada 60 segundos, se o cardápio
+    // (cardapio.json) ou as bordas desativadas (config.json) mudaram
+    // no servidor — por exemplo, quando o dono desativa uma pizza
+    // no PDV. Se mudou, o menu na tela é atualizado sem o
+    // cliente precisar fechar nem recarregar a página. O carrinho e
+    // o pedido em andamento não são tocados, e a busca e a categoria
+    // que o cliente estava vendo são mantidas.
+    // ==========================================
+    var atualizandoCardapio = false;
+
+    function redesenharMenuAtual() {
+        var busca = document.getElementById('searchInput');
+        if (busca && busca.value && busca.value.trim()) {
+            performSearch(busca.value);
+            return;
+        }
+        var itens = AppState.currentCategory === 'todos'
+            ? CARDAPIO
+            : CARDAPIO.filter(function (i) { return i.categoria === AppState.currentCategory; });
+        renderMenu(itens);
+    }
+
+    function verificarAtualizacoes() { /* Super-10: atualizacao ao vivo pelo Firebase (super10/cardapio e super10/config) */ }
+
+    // ==========================================
+    // MENU/CONFIG AO VIVO VIA FIREBASE (Super10)
+    // O PDV grava o cardápio e a config em
+    // super10/cardapio e super10/config.
+    // O site escuta esses caminhos e atualiza o menu na hora,
+    // sem recarregar e sem tocar no carrinho. Se o Firebase
+    // ainda não tiver nada (primeira vez), valem os arquivos
+    // cardapio.json e config.json do repositório, e a
+    // verificação de 60s continua como reserva.
+    // ==========================================
+    // Foto nova nunca some por cópia antiga: carimbo de tempo da
+    // troca consciente vence; sem carimbo, foto específica atual
+    // vence vazia/genérica que chegue depois (reserva/atraso).
+    function fotoClienteEm(item) {
+        var em = item ? Number(item.imagemAtualizadaEm) : 0;
+        return (isFinite(em) && em > 0) ? em : 0;
+    }
+    function fotoClienteGenerica(valor) {
+        return /(^|\/)foto-todas\.jpg($|\?)/i.test(String(valor || ''));
+    }
+    function mesclarFotosCardapioCliente(novos) {
+        if (!Array.isArray(novos)) return novos;
+        var atuais = {};
+        (CARDAPIO || []).forEach(function(item) {
+            if (item && item.nome) atuais[String(item.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()] = item;
+        });
+        return novos.map(function(item) {
+            if (!item || !item.nome) return item;
+            var atual = atuais[String(item.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()];
+            if (!atual) return item;
+            var atualEm = fotoClienteEm(atual), novoEm = fotoClienteEm(item);
+            var manterAtual = false;
+            if (atualEm > novoEm) manterAtual = true;
+            else if (atualEm === novoEm && (atual.imagem || '') !== (item.imagem || '')) {
+                if (atual.imagem && !item.imagem) manterAtual = true;
+                else if (atual.imagem && fotoClienteGenerica(item.imagem) && !fotoClienteGenerica(atual.imagem)) manterAtual = true;
+                else if (atual.imagem && item.imagem && !fotoClienteGenerica(atual.imagem) && !fotoClienteGenerica(item.imagem) && atualEm === 0) manterAtual = true;
+            }
+            if (!manterAtual) return item;
+            var copia = Object.assign({}, item, { imagem: atual.imagem || '' });
+            if (atualEm > 0) copia.imagemAtualizadaEm = atualEm;
+            return copia;
+        });
+    }
+
+
+    // Payload antigo (tudo em "bebidas", tamanhos como itens separados)
+    // vira categorias de verdade usando o cardapio embutido como mapa.
+    var _cardapioPadraoSuper10 = JSON.parse(JSON.stringify(CARDAPIO));
+    function normalizarCardapioSuper10(dados) {
+        if (!Array.isArray(dados)) return dados;
+        var padraoPorId = {}, padraoPorNome = {};
+        _cardapioPadraoSuper10.forEach(function (p) {
+            padraoPorId[String(p.id)] = p;
+            padraoPorNome[String(p.nome).toLowerCase()] = p;
+        });
+        var idsConsolidados = { '34':1,'36':1,'38':1,'40':1,'41':1,'43':1,'44':1,'49':1,'50':1,'66':1,'67':1 };
+        var temConsolidado = dados.some(function (p) { return p && [33,35,37,39,42,48,65].indexOf(Number(p.pdvId || p.id)) !== -1; });
+        return dados.filter(function (p) {
+            if (!p) return false;
+            var pid = String(p.pdvId || p.id);
+            if (temConsolidado && idsConsolidados[pid] && p.categoria === 'bebidas') return false;
+            return true;
+        }).map(function (p) {
+            var pad = padraoPorId[String(p.pdvId || p.id)] || padraoPorNome[String(p.nome || '').toLowerCase()];
+            if (pad && (p.categoria === 'bebidas' || !p.categoria) && pad.categoria !== 'bebidas') {
+                p = Object.assign({}, p, { nome: pad.nome, categoria: pad.categoria });
+                if (pad.variacoes && !p.variacoes) p.variacoes = pad.variacoes;
+                if (pad.extras && !p.extras) p.extras = pad.extras;
+                if (pad.opcoes && !p.opcoes) p.opcoes = pad.opcoes;
+                if (!p.descricao && pad.descricao) p.descricao = pad.descricao;
+            }
+            if (!ehCategoriaPizzaSuper10(p.categoria)) delete p.precoGrande;
+            return p;
+        });
+    }
+    var SUPER10_FB_CARDAPIO = 'super10/cardapio';
+    var SUPER10_FB_CONFIG = 'super10/config';
+    var menuFirebaseAtivo = false;
+    var configFirebaseAtiva = false;
+    function super10IniciarEscutaMenu() {
+        try {
+            if (typeof firebase === 'undefined' || !firebase.database) return;
+            if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(FIREBASE_CONFIG);
+            var db = firebase.database();
+            db.ref(SUPER10_FB_CARDAPIO).on('value', function(snap) {
+                var dados = snap.val();
+                if (!Array.isArray(dados) || !dados.length) return;
+                menuFirebaseAtivo = true;
+                CARDAPIO = normalizarCardapioSuper10(mesclarFotosCardapioCliente(dados));
+                try { renderCategoryTabs(); } catch (e) {}
+                cardapioVersao = JSON.stringify(dados);
+                cardapioCarregado = true;
+                if (typeof redesenharMenuAtual === 'function') redesenharMenuAtual();
+                try { promoTresAplicarAoVivo(); } catch (e) {}
+            });
+            db.ref(SUPER10_FB_CONFIG).on('value', function(snap) {
+                var dados = snap.val();
+                if (!dados || typeof dados !== 'object') return;
+                configFirebaseAtiva = true;
+                BORDAS.length = 0;
+                BORDAS_ORIGINAIS.forEach(function (b) { BORDAS.push(JSON.parse(JSON.stringify(b))); });
+                if (typeof aplicarConfigLoja === 'function') aplicarConfigLoja(dados);
+                var chaveTaxas = JSON.stringify({ t: dados.taxasEntrega || [], d: dados.distanciaMaximaKm, p: dados.taxaPadrao });
+                if (chaveTaxas !== configTaxasVersao) {
+                    configTaxasVersao = chaveTaxas;
+                    if (typeof aplicarTaxasEntrega === 'function') aplicarTaxasEntrega(dados);
+                    if (typeof preencherSeletorQuadra === 'function') preencherSeletorQuadra();
+                    if (AppState.deliveryType === 'delivery' && typeof atualizarTaxaEntrega === 'function') atualizarTaxaEntrega();
+                }
+            });
+        } catch (e) { console.warn('[Super10] Escuta do menu falhou:', e); }
+    }
+
+    function iniciarAtualizacaoAutomatica() {
+        setInterval(verificarAtualizacoes, 60000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) verificarAtualizacoes();
+        });
+    }
+        
+    // ==========================================
+    // TAXAS DE ENTREGA POR QUADRA (config.json)
+    // A tabela fica no arquivo config.json, compartilhado com o
+    // PDV (o dono edita em Configurações → Taxas de Entrega e
+    // salva no Firebase). Se o fetch falhar, vale a cópia embutida
+    // abaixo (mesma tabela); se tudo falhar, o checkout continua
+    // funcionando e mostra "A consultar", como antes.
+    // ==========================================
+    var TAXAS_ENTREGA_FALLBACK = {"distanciaMaximaKm":0,"taxasEntrega":[]};
+    var TAXAS_ENTREGA = { taxas: [], taxaPadrao: null, distanciaMaximaKm: null };
+    // Última quadra/taxa escolhida neste pedido. Se o dono desativar
+    // a área com a página aberta, ela some do seletor para
+    // escolhas novas, mas a taxa já selecionada continua valendo aqui.
+    var _ultimaTaxaQuadraSelecionada = null;
+
+    function normalizarTaxasEntrega(dados) {
+        if (!dados || !Array.isArray(dados.taxasEntrega)) return null;
+        var linhas = dados.taxasEntrega.filter(function(l){
+            return l && l.ativa !== false && typeof l.area === 'string' && l.area.trim() && typeof l.valor === 'number' && !isNaN(l.valor) && l.valor >= 0;
+        }).map(function(l){
+            var dist = (typeof l.distanciaKm === 'number' && !isNaN(l.distanciaKm) && l.distanciaKm >= 0) ? Math.round(l.distanciaKm * 10) / 10 : null;
+            return { area: l.area.trim(), valor: l.valor, distanciaKm: dist };
+        });
+        // Tabela vazia é válida (todas as áreas desativadas): não pode
+        // manter a cópia embutida oferecendo áreas que o dono tirou.
+        var limite = (typeof dados.distanciaMaximaKm === 'number' && !isNaN(dados.distanciaMaximaKm) && dados.distanciaMaximaKm > 0) ? dados.distanciaMaximaKm : null;
+        return { taxas: linhas, taxaPadrao: (typeof dados.taxaPadrao === 'number' && dados.taxaPadrao >= 0) ? dados.taxaPadrao : null, distanciaMaximaKm: limite };
+    }
+
+    function aplicarTaxasEntrega(dados) {
+        var norm = normalizarTaxasEntrega(dados);
+        if (norm) TAXAS_ENTREGA = norm;
+    }        // ---- WhatsApp, Pix, promoção e cupom (config.json) ----
+        // Os valores ficam no config.json, compartilhado com o PDV
+        // (o dono edita em Configurações → Promoções e salva no
+        // Firebase). Se o fetch falhar, valem os valores embutidos em
+        // CONFIG. Depois de aplicar, os textos da promoção são
+        // atualizados de novo.
+
+        // ---- Jogos e cronômetros do site (config.json / Firebase) ----
+        // Campos publicados pelo PDV (Config > Promoções). Campo
+        // ausente ou inválido mantém o padrão atual do código.
+        // A configuração nova vale ao vivo, sem recarregar e sem
+        // tocar no carrinho; jogada já iniciada termina com a regra
+        // (alvo/tolerância/prêmio) com que começou.
+        function padroesCronometrosSite() {
+            return {
+                jogoGuaranaAtivo: true, jogoGuaranaTempoAlvo: 10, jogoGuaranaTolerancia: 0,
+                jogoGuaranaPremio: 'Guaraná 1,5L', jogoGuaranaChancesAvaliacao: 2, jogoGuaranaChancesPostou: 2,
+                jogoPizzaAtivo: true, jogoPizzaTempoAlvo: 10, jogoPizzaTolerancia: 0,
+                jogoPizzaPremio: 'Pizza Grande Tradicional', jogoPizzaChancesPostou: 3,
+                comboCronometroAtivo: true, comboCronometroSegundos: 120,
+                comboCronometroTexto: '⚡ Corra! Essa oferta está acabando!',
+                selfieAtiva: true, selfieHoraInicio: '07:00', selfieHoraFim: '22:00',
+                selfiePremio: 'Guaraná Antarctica 1,5L', selfieInstagram: '@super10288'
+            };
+        }
+        function numeroCronometroSite(v, min, max) {
+            if (typeof v === 'string') v = parseFloat(v.replace(',', '.'));
+            return (typeof v === 'number' && isFinite(v) && v >= min && v <= max) ? v : null;
+        }
+        function inteiroCronometroSite(v, min, max) {
+            var n = numeroCronometroSite(v, min, max);
+            return (n != null && Math.floor(n) === n) ? n : null;
+        }
+        function textoCronometroSite(v, max) {
+            if (typeof v !== 'string') return null;
+            var t = v.trim().replace(/\s+/g, ' ');
+            return (t.length >= 2 && t.length <= (max || 80)) ? t : null;
+        }
+        function parseHoraCronometroSite(v) {
+            if (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 24) {
+                var totalNum = Math.round(v * 60);
+                return totalNum <= 1440 ? totalNum : null;
+            }
+            if (typeof v !== 'string') return null;
+            var m = v.trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
+            if (!m) return null;
+            var h = parseInt(m[1], 10), min = m[2] ? parseInt(m[2], 10) : 0;
+            if (h > 24 || min > 59 || (h === 24 && min !== 0)) return null;
+            return h * 60 + min;
+        }
+        function formatarHoraCronometroSite(minutos) {
+            var h = Math.floor(minutos / 60), m = minutos % 60;
+            return m ? (h + 'h' + String(m).padStart(2, '0')) : (h + 'h');
+        }
+        function formatarDuracaoSelfieSite(secs) {
+            secs = Math.max(0, Math.floor(Number(secs) || 0));
+            var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+            if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        function selfieSegundosRestantesSite(inicioMin, fimMin, agoraSeg) {
+            var ini = inicioMin * 60, fim = fimMin * 60;
+            return (agoraSeg >= ini && agoraSeg < fim) ? (fim - agoraSeg) : 0;
+        }
+        function aplicarConfigCronometrosDados(cfg, dados) {
+            if (!cfg || !dados || typeof dados !== 'object') return cfg;
+            var n, t, ini, fim;
+            if (typeof dados.jogoGuaranaAtivo === 'boolean') cfg.cronometroJogoAtivo = dados.jogoGuaranaAtivo;
+            n = numeroCronometroSite(dados.jogoGuaranaTempoAlvo, 1, 60); if (n != null) cfg.cronometroTempoAlvo = n;
+            n = numeroCronometroSite(dados.jogoGuaranaTolerancia, 0, 2); if (n != null) cfg.cronometroTolerancia = n;
+            t = textoCronometroSite(dados.jogoGuaranaPremio); if (t) cfg.cronometroPremio = t;
+            n = inteiroCronometroSite(dados.jogoGuaranaChancesAvaliacao, 1, 20); if (n != null) cfg.cronometroChancesAvaliacao = n;
+            n = inteiroCronometroSite(dados.jogoGuaranaChancesPostou, 1, 20); if (n != null) cfg.cronometroChancesPostou = n;
+            if (typeof dados.jogoPizzaAtivo === 'boolean') cfg.pizzaGameAtivo = dados.jogoPizzaAtivo;
+            n = numeroCronometroSite(dados.jogoPizzaTempoAlvo, 1, 60); if (n != null) cfg.pizzaGameTempoAlvo = n;
+            n = numeroCronometroSite(dados.jogoPizzaTolerancia, 0, 2); if (n != null) cfg.pizzaGameTolerancia = n;
+            t = textoCronometroSite(dados.jogoPizzaPremio); if (t) cfg.pizzaGamePremio = t;
+            n = inteiroCronometroSite(dados.jogoPizzaChancesPostou, 1, 20); if (n != null) cfg.pizzaGameChancesPostou = n;
+            if (typeof dados.comboCronometroAtivo === 'boolean') cfg.promoCronometroAtiva = dados.comboCronometroAtivo;
+            n = inteiroCronometroSite(dados.comboCronometroSegundos, 10, 86400); if (n != null) cfg.promoTempoSegundos = n;
+            t = textoCronometroSite(dados.comboCronometroTexto, 120); if (t) cfg.promoCronometroTexto = t;
+            if (typeof dados.selfieAtiva === 'boolean') cfg.selfiePromoAtiva = dados.selfieAtiva;
+            ini = parseHoraCronometroSite(dados.selfieHoraInicio);
+            fim = parseHoraCronometroSite(dados.selfieHoraFim);
+            // Horário só muda em par válido (fim depois do início, no
+            // mesmo dia): um campo inválido não quebra a promoção.
+            if (ini != null && fim != null && fim > ini) {
+                cfg.selfiePromoInicioMinutos = ini;
+                cfg.selfiePromoFimMinutos = fim;
+                cfg.selfiePromoHoraInicio = Math.floor(ini / 60);
+                cfg.selfiePromoHoraFim = Math.floor(fim / 60);
+            }
+            t = textoCronometroSite(dados.selfiePremio); if (t) cfg.selfiePremio = t;
+            if (typeof dados.selfieInstagram === 'string') {
+                var ig = dados.selfieInstagram.trim().replace(/^@+/, '');
+                if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) cfg.selfieInstagram = '@' + ig;
+            }
+            return cfg;
+        }
+        var _comboCronometroAtivoAnterior = null;
+        function atualizarCronometrosSite() {
+            try {
+                var setTxt = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+                var setCls = function(cls, txt) { document.querySelectorAll('.' + cls).forEach(function(el) { el.textContent = txt; }); };
+                var alvoG = Number(CONFIG.cronometroTempoAlvo) || 10;
+                var alvoP = Number(CONFIG.pizzaGameTempoAlvo) || 10;
+                var premioG = CONFIG.cronometroPremio || 'Guaraná 1,5L';
+                var premioP = CONFIG.pizzaGamePremio || 'Pizza Grande Tradicional';
+                var chancesAval = CONFIG.cronometroChancesAvaliacao || 2;
+                var chancesPostG = CONFIG.cronometroChancesPostou || 2;
+                var chancesPostP = CONFIG.pizzaGameChancesPostou || 3;
+                var ig = CONFIG.selfieInstagram || '@super10288';
+                // Jogo do Guaraná (não mexe nos textos durante a jogada)
+                var btnG = document.getElementById('cronoFloatBtn');
+                if (btnG) btnG.style.display = CONFIG.cronometroJogoAtivo ? '' : 'none';
+                if (!CONFIG.cronometroJogoAtivo && !window._cronoJogadaRodando) {
+                    var ovG = document.getElementById('cronoModalOverlay');
+                    if (ovG) ovG.classList.remove('crono-open');
+                }
+                if (!window._cronoJogadaRodando) {
+                    setTxt('cronoAlvoTexto', alvoG.toFixed(2));
+                    setTxt('cronoAlvoAvaliar', String(alvoG).replace('.', ','));
+                    setTxt('cronoPremioIntro', premioG);
+                    setTxt('cronoPremioGanhou', premioG);
+                    setTxt('cronoPremioEscolhaTexto', 'Escolha sua pizza que vai junto com o prêmio (' + premioG + '):');
+                    setTxt('cronoFloatTexto', 'GANHE: ' + premioG.toUpperCase());
+                    setCls('crono-chances-avaliacao', '+' + chancesAval + (chancesAval === 1 ? ' chance' : ' chances'));
+                    setCls('crono-chances-avaliacao-btn', '3. Liberar ' + chancesAval + (chancesAval === 1 ? ' chance' : ' chances'));
+                    setCls('crono-chances-postou', '+' + chancesPostG + (chancesPostG === 1 ? ' chance' : ' chances'));
+                    setCls('crono-chances-postou-btn', '3. Liberar ' + chancesPostG + (chancesPostG === 1 ? ' chance' : ' chances'));
+                }
+                // Jogo da Pizza
+                var btnP = document.getElementById('pzFloatBtn');
+                if (btnP) btnP.style.display = CONFIG.pizzaGameAtivo ? '' : 'none';
+                var bannerP = document.getElementById('pzBanner');
+                if (bannerP) {
+                    if (!CONFIG.pizzaGameAtivo) { bannerP.style.display = 'none'; bannerP.classList.remove('pz-banner-show'); }
+                    else {
+                        bannerP.style.display = '';
+                        var fechou = false;
+                        try { fechou = sessionStorage.getItem('__pz_banner_fechado_v1__') === '1'; } catch (e) {}
+                        if (!fechou) bannerP.classList.add('pz-banner-show');
+                    }
+                }
+                if (!CONFIG.pizzaGameAtivo && !window._pzJogadaRodando) {
+                    var ovP = document.getElementById('pzModalOverlay');
+                    if (ovP) ovP.classList.remove('crono-open');
+                }
+                if (!window._pzJogadaRodando) {
+                    setTxt('pzAlvoTexto', alvoP.toFixed(2));
+                    setTxt('pzBannerAlvo', alvoP.toFixed(2) + 's');
+                    setTxt('pzTituloDesafio', 'Desafio dos ' + String(alvoP).replace('.', ',') + ' Segundos');
+                    setTxt('pzPremioIntro', premioP + ' GRÁTIS');
+                    setTxt('pzPremioGanhou', premioP + ' GRÁTIS');
+                    setTxt('pzFloatTexto', 'GANHE: ' + premioP.toUpperCase());
+                    setCls('pz-chances-postou', '+' + chancesPostP + (chancesPostP === 1 ? ' chance' : ' chances'));
+                    setCls('pz-chances-postou-btn', '5. Liberar +' + chancesPostP + (chancesPostP === 1 ? ' chance' : ' chances'));
+                }
+                setCls('instagram-arroba-site', ig);
+                // Foto selfie: textos sempre da configuração atual
+                var iniMin = (CONFIG.selfiePromoInicioMinutos != null) ? CONFIG.selfiePromoInicioMinutos : ((CONFIG.selfiePromoHoraInicio || 7) * 60);
+                var fimMin = (CONFIG.selfiePromoFimMinutos != null) ? CONFIG.selfiePromoFimMinutos : ((CONFIG.selfiePromoHoraFim || 22) * 60);
+                setTxt('selfiePremioBanner', (CONFIG.selfiePremio || 'Guaraná Antarctica 1,5L') + ' GRÁTIS');
+                setTxt('selfiePremioModal', '🥤 ' + (CONFIG.selfiePremio || 'Guaraná Antarctica 1,5L') + ' GRÁTIS');
+                setTxt('selfieHorarioInfo', 'Válida hoje das ' + formatarHoraCronometroSite(iniMin) + ' às ' + formatarHoraCronometroSite(fimMin));
+                if (typeof window._atualizarSelfiePromo === 'function') window._atualizarSelfiePromo();
+                else if (!CONFIG.selfiePromoAtiva) {
+                    var bS = document.getElementById('selfieBanner');
+                    if (bS) bS.classList.remove('visible');
+                }
+                // Combo Família: desligar esconde só a contagem e a
+                // bola; o combo continua vendendo pelo banner/modal.
+                setTxt('promoUrgencyText', CONFIG.promoCronometroTexto || '⚡ Corra! Essa oferta está acabando!');
+                var secao = document.getElementById('promoTimerSection');
+                var bola = document.getElementById('promoFloatBall');
+                var corpo = document.getElementById('promoBody');
+                var expirado = document.getElementById('promoExpired');
+                if (!CONFIG.promoCronometroAtiva) {
+                    try {
+                        if (typeof AppState !== 'undefined' && AppState.promoTimer) {
+                            if (AppState.promoTimer.intervalId) clearInterval(AppState.promoTimer.intervalId);
+                            AppState.promoTimer.isRunning = false;
+                        }
+                    } catch (e) {}
+                    if (secao) secao.style.display = 'none';
+                    if (bola) bola.style.display = 'none';
+                    if (corpo) corpo.style.display = '';
+                    if (expirado) expirado.classList.remove('show');
+                } else {
+                    var religou = (_comboCronometroAtivoAnterior === false);
+                    if (secao && !(typeof AppState !== 'undefined' && AppState.promoTimer && AppState.promoTimer.isExpired)) secao.style.display = '';
+                    if (religou) {
+                        var fimSalvo = 0;
+                        try { fimSalvo = parseInt(localStorage.getItem('promo_end_time') || '0', 10) || 0; } catch (e) {}
+                        if (fimSalvo > Date.now() && typeof initPromoTimer === 'function') initPromoTimer();
+                        else if (typeof startNewPromoTimer === 'function') startNewPromoTimer();
+                    }
+                }
+                _comboCronometroAtivoAnterior = !!CONFIG.promoCronometroAtiva;
+            } catch (e) { console.warn('[Cronômetros] Atualização falhou:', e); }
+        }
+        window._testeCronometrosSite = {
+            padroes: padroesCronometrosSite,
+            aplicar: aplicarConfigCronometrosDados,
+            parseHora: parseHoraCronometroSite,
+            formatarHora: formatarHoraCronometroSite,
+            formatarDuracaoSelfie: formatarDuracaoSelfieSite,
+            selfieSegundosRestantes: selfieSegundosRestantesSite
+        };
+    // ===== Link do site na mensagem do WhatsApp =====
+    // Configurado pelo Bruno no PDV (Config > Promoções): liga/
+    // desliga, texto e link. Link vazio = endereço deste próprio
+    // site (Super-10), sempre o certo. A linha vai
+    // no fim da mensagem do pedido/agendamento, sem duplicar e sem
+    // mexer no código PDV1- nem no link ABRIR NO PDV.
+    function linkSiteWhatsUrlAtual() {
+        var url = String((typeof CONFIG !== 'undefined' && CONFIG.linkSiteWhatsUrl) || '').trim();
+        if (/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url)) return url;
+        try {
+            var atual = String(window.location.href || '').split(/[?#]/)[0];
+            if (/^https?:\/\//i.test(atual)) return atual.replace(/index\.html$/i, '').replace(/\/?$/, '/');
+        } catch (e) {}
+        return String((typeof CONFIG !== 'undefined' && CONFIG.selfiePromoLink) || 'https://brendoteco.github.io/Super-10/');
+    }
+    function linhaLinkSiteWhatsApp() {
+        if (typeof CONFIG === 'undefined' || CONFIG.linkSiteWhatsAtivo === false) return '';
+        var url = linkSiteWhatsUrlAtual();
+        var texto = String(CONFIG.linkSiteWhatsTexto || '🍕 Peça pelo nosso cardápio digital:')
+            .replace(/%0A/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (!texto) texto = '🍕 Peça pelo nosso cardápio digital:';
+        if (texto.indexOf('{link}') !== -1) return texto.split('{link}').join(url);
+        if (texto.indexOf(url) !== -1) return texto;
+        return texto + ' ' + url;
+    }
+    // Acrescenta a linha (já no formato %0A da mensagem do checkout)
+    // só se ela ainda não estiver na mensagem.
+    function acrescentarLinkSiteWhatsApp(mensagem) {
+        var linha = linhaLinkSiteWhatsApp();
+        if (!linha) return mensagem;
+        var url = linkSiteWhatsUrlAtual();
+        if (String(mensagem).indexOf(url) !== -1) return mensagem;
+        if (linha.slice(-url.length) === url) {
+            var texto = linha.slice(0, linha.length - url.length).trim();
+            return mensagem + '%0A%0A' + (texto ? encodeURIComponent(texto) + ' ' : '') + url;
+        }
+        return mensagem + '%0A%0A' + linha.split(url).map(function(parte){ return encodeURIComponent(parte); }).join(url);
+    }
+    window._testeLinkSiteWhats = { url: linkSiteWhatsUrlAtual, linha: linhaLinkSiteWhatsApp, acrescentar: acrescentarLinkSiteWhatsApp };
+        var _configLojaAplicada = false;
+        function aplicarConfigLoja(dados) {
+            if (!dados || typeof dados !== 'object') return;
+            if (typeof dados.whatsappNumero === 'string' && dados.whatsappNumero.replace(/\D/g, '').length >= 10) {
+                CONFIG.whatsappNumero = dados.whatsappNumero.replace(/\D/g, '');
+            }
+            if (typeof dados.chavePix === 'string' && dados.chavePix.trim()) CONFIG.chavePix = dados.chavePix.trim();
+            if (typeof dados.nomePix === 'string' && dados.nomePix.trim()) CONFIG.nomePix = dados.nomePix.trim();
+            if (typeof dados.bancoPix === 'string' && dados.bancoPix.trim()) CONFIG.bancoPix = dados.bancoPix.trim();
+            if (typeof dados.promocaoAtiva === 'boolean') CONFIG.promocaoAtiva = dados.promocaoAtiva;
+            if (typeof dados.promocaoTexto === 'string' && dados.promocaoTexto.trim()) CONFIG.promocaoTexto = dados.promocaoTexto.trim();
+            if (typeof dados.precoTresSaboresGrande === 'number' && !isNaN(dados.precoTresSaboresGrande) && dados.precoTresSaboresGrande > 0) {
+                CONFIG.precoTresSaboresGrande = dados.precoTresSaboresGrande;
+            }
+            if (dados.promoTresSaboresFora !== undefined) {
+                CONFIG.promoTresSaboresFora = normalizarPromoTresFora(dados.promoTresSaboresFora);
+            }
+            if (typeof dados.cupomAtivo === 'boolean') CONFIG.cupomAtivo = dados.cupomAtivo;
+            if (typeof dados.cupomCodigo === 'string' && dados.cupomCodigo.trim()) CONFIG.cupomCodigo = dados.cupomCodigo.trim().toUpperCase();
+            if (typeof dados.cupomDesconto === 'number' && !isNaN(dados.cupomDesconto) && dados.cupomDesconto > 0 && dados.cupomDesconto < 1) {
+                CONFIG.cupomDesconto = dados.cupomDesconto;
+            }
+            if (typeof dados.conviteAtivo === 'boolean') CONFIG.conviteAtivo = dados.conviteAtivo;
+            if (typeof dados.vozAtivo === 'boolean') CONFIG.vozAtivo = dados.vozAtivo;
+            if (typeof dados.vozTexto === 'string' && dados.vozTexto.trim()) CONFIG.vozTexto = dados.vozTexto.trim().slice(0, 120);
+            if (typeof dados.linkSiteWhatsAtivo === 'boolean') CONFIG.linkSiteWhatsAtivo = dados.linkSiteWhatsAtivo;
+            if (typeof dados.linkSiteWhatsTexto === 'string' && dados.linkSiteWhatsTexto.trim()) CONFIG.linkSiteWhatsTexto = dados.linkSiteWhatsTexto.replace(/%0A/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+            if (typeof dados.linkSiteWhatsUrl === 'string') CONFIG.linkSiteWhatsUrl = dados.linkSiteWhatsUrl.trim();
+            if (dados.botoesFlutuantes && typeof dados.botoesFlutuantes === 'object' && typeof normalizarBotoesFlutuantes === 'function') CONFIG.botoesFlutuantes = normalizarBotoesFlutuantes(dados.botoesFlutuantes);
+            if (typeof vozAtualizarBotao === 'function') vozAtualizarBotao();
+            if (typeof aplicarBotoesFlutuantes === 'function') aplicarBotoesFlutuantes();
+            if (typeof dados.convitePercentual === 'number' && !isNaN(dados.convitePercentual) && dados.convitePercentual >= 0.01 && dados.convitePercentual <= 0.90) {
+                CONFIG.convitePercentual = dados.convitePercentual;
+            }
+            if (Array.isArray(dados.bordasInativas)) { var inativas = {}; dados.bordasInativas.forEach(function(id){ inativas[String(id)] = true; }); for (var i = BORDAS.length - 1; i >= 0; i--) { if (BORDAS[i].id !== 'sem_borda' && inativas[BORDAS[i].id]) BORDAS.splice(i, 1); } } if (typeof applyConfig === 'function') applyConfig();
+            var banner = document.getElementById('promoBanner');
+            if (CONFIG.promocaoAtiva) {
+                if (typeof showPromotions === 'function') showPromotions();
+            } else if (banner) {
+                banner.classList.remove('show');
+            }
+            _configLojaAplicada = true;
+            aplicarConfigCronometrosDados(CONFIG, dados);
+            atualizarCronometrosSite();
+            if (typeof aplicarBotoesFlutuantes === 'function') aplicarBotoesFlutuantes();
+            if (typeof atualizarConviteUI === 'function') atualizarConviteUI();
+            if (typeof atualizarCupomUI === 'function') atualizarCupomUI();
+            try { promoTresAplicarAoVivo(); } catch (e) {}
+        }
+
+
+    // Começa com a cópia embutida (o checkout nunca fica sem tabela)
+    // e tenta atualizar com o config.json do repositório (reserva;
+    // o caminho principal é a escuta do Firebase, acima).
+    aplicarTaxasEntrega(TAXAS_ENTREGA_FALLBACK);
+    fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (resposta) {
+            if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+            return resposta.json();
+        })
+        .then(function (dados) { if (configFirebaseAtiva) return; aplicarTaxasEntrega(dados); aplicarConfigLoja(dados); preencherSeletorQuadra(); })
+        .catch(function (erro) { console.warn('Taxas de entrega: usando tabela embutida (config.json não carregou):', erro); });
+
+    // ==========================================
+    // ESTADO DA APLICAÇÃO
+    // ==========================================
+    const AppState = {
+        cart: [],
+        currentModalItem: null,
+        currentCategory: 'todos',
+        selectedBordaSimple: BORDAS[0],
+        favorites: JSON.parse(localStorage.getItem('pizzaria_favorites') || '[]'),
+        selectedPayment: null,
+        totalPedido: 0,
+        taxaEntrega: null,
+        quadraEntrega: '',
+        entregaForaDoLimite: false,
+        deliveryType: null,
+        cupomAplicado: null,
+        multiFlavorsState: {
+            baseItem: null,
+            secondFlavor: null,
+            thirdFlavor: null,
+            tamanho: null,
+            maxFlavors: 2,
+            borda: BORDAS[0]
+        },
+        // Estado da Fidelidade
+        fidelityData: {
+            stamps: 0,
+            pendingStamps: 0, // Selos pendentes (só confirmados após envio)
+            history: [], // Histórico de selos ganhos
+            deviceId: null, // ID único do dispositivo
+            rewardsEarned: 0, // Total de pizzas grátis já conquistadas
+            lastOrder: { totalCiclo: 0, rewards: 0 } // Resumo do último pedido (não salvo)
+        },
+        // ==========================================
+        // ESTADO DA PROMOÇÃO COM CRONÔMETRO - NOVO
+        // ==========================================
+        promoTimer: {
+            timeLeft: CONFIG.promoTempoSegundos,
+            isRunning: false,
+            intervalId: null,
+            lastClosed: null, // Timestamp da última vez que fechou o modal
+            isExpired: false,
+            endTime: null // Timestamp quando o cronômetro deve expirar
+        },
+        // ==========================================
+        // ESTADO DO COMBO CONFIG - NOVO
+        // ==========================================
+        comboConfig: {
+            saboresCount: 0,
+            selectedFlavors: [],
+            selectedBorda: null,
+            selectedRefri: null,
+            step: 1
+        }
+    }
+
+    // ==========================================
+    // CONFIGURAÇÃO DE ADICIONAIS - NOVO
+    // ==========================================
+    const ADICIONAIS = [
+        { id: 'bacon', nome: 'Bacon', tipo: 'fixo', precoFixo: 6.00, icon: '🥓', min: 0, max: 5, step: 1 },
+        { id: 'calabresa', nome: 'Calabresa', tipo: 'fixo', precoFixo: 5.00, icon: '🍖', min: 0, max: 5, step: 1 },
+        { id: 'catupiry', nome: 'Catupiry', tipo: 'fixo', precoFixo: 5.00, icon: '🧀', min: 0, max: 5, step: 1 },
+        { id: 'cheddar', nome: 'Cheddar', tipo: 'fixo', precoFixo: 5.00, icon: '🧀', min: 0, max: 5, step: 1 },
+        { id: 'banana', nome: 'Banana', tipo: 'fixo', precoFixo: 5.00, icon: '🍌', min: 0, max: 5, step: 1 }
+    ];
+
+    // ==========================================
+    // ESTADO DOS ADICIONAIS E ÚLTIMOS PEDIDOS - NOVO
+    // ==========================================
+    // Adicionar ao AppState existente
 
     // ==========================================
     // ESTADO DOS ADICIONAIS E ÚLTIMOS PEDIDOS - NOVO
@@ -9544,6 +10143,7 @@
         try { inicializarEstatisticasSuper10(); } catch (e) {}
         try { iniciarPresencaSuper10(); } catch (e) {}
         try { iniciarVisitasPessoasSuper10(); } catch (e) {}
+        renderCategoryTabs();
         renderMenu();
         setupEventListeners();
         showPromotions();
@@ -9983,8 +10583,7 @@
             item.precoGrande && 
             item.id !== 0 && // Excluir Califórnia
             item.precoGrande <= 80 && // Combo Família: só pizzas de até R$ 80,00 (grande)
-            item.categoria !== 'bebidas' && 
-            item.categoria !== 'doces'
+            item.categoria === 'pizzas'
         );
         
         pizzas.forEach(pizza => {
@@ -11210,7 +11809,7 @@
         const filtered = CARDAPIO.filter(item => {
             const searchInName = item.nome.toLowerCase().includes(term);
             const searchInDesc = item.descricao.toLowerCase().includes(term);
-            const searchInCat = item.categoria.toLowerCase().includes(term);
+            const searchInCat = (item.categoria + ' ' + categoriaInfoSuper10(item.categoria).rotulo).toLowerCase().includes(term);
             
             return searchInName || searchInDesc || searchInCat;
         });
@@ -11261,7 +11860,7 @@
         let sortedItems = [...items];
         
         if (AppState.currentCategory === 'todos') {
-            const ordemCategorias = { 'chef': 2, 'pizzas': 1, 'doces': 3, 'bebidas': 4 };
+            const ordemCategorias = {}; CATEGORIAS_SUPER10.forEach(function(c, i){ ordemCategorias[c.id] = i + 1; });
             
             sortedItems.sort((a, b) => {
                 if (a.id === 0) return -1;
@@ -11297,7 +11896,7 @@
         card.className = 'menu-item';
         card.style.animationDelay = `${index * 0.05}s`;
         
-        const isPizza = item.precoGrande !== undefined;
+        const isPizza = ehItemPizzaSuper10(item);
         const favorited = isFavorite(item.id);
         
         card.innerHTML = `
@@ -11364,12 +11963,17 @@
     }
 
     function createSimpleActions(item) {
+        var vars = Array.isArray(item.variacoes) ? item.variacoes : [];
+        var precos = vars.length
+            ? vars.map(function (v) { return '<span class="size-name">' + v.rotulo + '</span> <span class="size-price">' + htmlPrecoCardapio(v.preco, 'bebida') + '</span>'; }).join('<br>')
+            : '<span class="size-price">' + htmlPrecoCardapio(item.preco, 'bebida') + '</span>';
+        var precisaEscolher = vars.length || (item.extras && item.extras.length) || (item.opcoes && item.opcoes.length);
         return `
             <div class="pizza-actions">
                 <div class="size-row" style="justify-content: space-between;">
-                    <span class="size-price">${htmlPrecoCardapio(item.preco, item.categoria === 'bebidas' ? 'bebida' : 'pizza')}</span>
-                    <button class="btn-add-size" onclick="addToCartSimple(${item.id})" aria-label="Adicionar ao carrinho">
-                        <i class="fas fa-plus"></i> Adicionar
+                    <span>${precos}</span>
+                    <button class="btn-add-size" onclick="${precisaEscolher ? 'abrirEscolhaItemSimples(' + item.id + ')' : 'addToCartSimple(' + item.id + ')'}" aria-label="Adicionar ao carrinho">
+                        <i class="fas fa-plus"></i> ${precisaEscolher ? 'Escolher' : 'Adicionar'}
                     </button>
                 </div>
             </div>
@@ -11970,7 +12574,7 @@
             return;
         }
 
-        const pizzasDisponiveis = CARDAPIO.filter(item => item.categoria !== 'bebidas' && item.precoGrande);
+        const pizzasDisponiveis = CARDAPIO.filter(item => ehItemPizzaSuper10(item) && item.precoGrande);
 
         container.innerHTML = '';
 
@@ -12276,27 +12880,124 @@
         animateCartButton();
     }
 
-    function addToCartSimple(itemId) {
+    function addToCartSimple(itemId, escolha) {
         const item = CARDAPIO.find(i => i.id === itemId);
         if (!item) return;
-        
-        const existingItem = AppState.cart.find(i => i.nome === item.nome && i.obs === '');
+        escolha = escolha || {};
+        var nome = item.nome + (escolha.rotulo ? ' (' + escolha.rotulo + ')' : '');
+        var preco = (typeof escolha.preco === 'number') ? escolha.preco : item.preco;
+        var obs = escolha.obs || '';
+        const existingItem = AppState.cart.find(i => i.nome === nome && (i.obs || '') === obs && i.categoria === item.categoria);
         if (existingItem) {
             existingItem.qty++;
-            showToast(`Quantidade atualizada: ${existingItem.qty}x ${item.nome}`);
+            showToast(`Quantidade atualizada: ${existingItem.qty}x ${nome}`);
         } else {
             AppState.cart.push({
                 ...item,
                 id: Utils.generateId(),
+                cardapioId: item.id,
+                cardapioNome: item.nome,
+                nome: nome,
+                preco: preco,
+                variacao: escolha.rotulo || '',
                 qty: 1,
-                obs: ''
+                obs: obs
             });
-            showToast(`✅ ${item.nome} adicionado!`);
+            showToast(`✅ ${nome} adicionado!`);
         }
-        
+        try { registrarItemAvulsoEstatistica(item.nome, item.categoria); } catch (e) {}
         saveCart();
         renderCart();
         animateCartButton();
+    }
+
+    // Escolha de tamanho/volume, extras e opcoes (macarrao) dos itens simples
+    var _escolhaSimplesAtual = null;
+    function abrirEscolhaItemSimples(itemId) {
+        var item = CARDAPIO.find(function (i) { return i.id === itemId; });
+        if (!item) return;
+        _escolhaSimplesAtual = { item: item, variacao: (item.variacoes || [])[0] || null, extras: {}, opcoes: {} };
+        var el = document.getElementById('modalItemSimples');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'modalItemSimples';
+            el.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center';
+            document.body.appendChild(el);
+        }
+        renderEscolhaItemSimples();
+        el.style.display = 'flex';
+    }
+    function fecharEscolhaItemSimples() {
+        var el = document.getElementById('modalItemSimples');
+        if (el) el.style.display = 'none';
+        _escolhaSimplesAtual = null;
+    }
+    function renderEscolhaItemSimples() {
+        var st = _escolhaSimplesAtual; if (!st) return;
+        var item = st.item, el = document.getElementById('modalItemSimples');
+        function chip(txt, sel, onclick) {
+            return '<button type="button" onclick="' + onclick + '" style="padding:9px 13px;border-radius:999px;border:1.5px solid ' +
+                (sel ? 'var(--primary,#c23b2c);background:var(--primary,#c23b2c);color:#fff' : '#ccc;background:#fff;color:#222') +
+                ';font-weight:700;cursor:pointer;margin:0 6px 8px 0">' + txt + '</button>';
+        }
+        var html = '<div style="background:#fff;color:#222;width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px;box-sizing:border-box">' +
+            '<h3 style="margin:0 0 4px">' + categoriaInfoSuper10(item.categoria).icone + ' ' + Utils.escapeHtml(item.nome) + '</h3>' +
+            (item.descricao ? '<p style="color:#666;font-size:13px;margin:0 0 12px">' + Utils.escapeHtml(item.descricao) + '</p>' : '');
+        if (item.variacoes && item.variacoes.length) {
+            html += '<div style="font-weight:800;margin:10px 0 8px">Tamanho</div><div>' +
+                item.variacoes.map(function (v, i) {
+                    return chip(v.rotulo + ' — ' + Utils.formatCurrency(v.preco), st.variacao && st.variacao.rotulo === v.rotulo,
+                        'escolherVariacaoSimples(' + i + ')');
+                }).join('') + '</div>';
+        }
+        (item.opcoes || []).forEach(function (grupo, gi) {
+            html += '<div style="font-weight:800;margin:12px 0 8px">' + Utils.escapeHtml(grupo.titulo) +
+                (grupo.obrigatorio ? ' (escolha 1)' : ' (opcional)') + '</div><div>' +
+                grupo.itens.map(function (op, oi) {
+                    var sel = grupo.tipo === 'unico' ? st.opcoes[gi] === op : !!(st.opcoes[gi] && st.opcoes[gi][op]);
+                    return chip(Utils.escapeHtml(op), sel, 'escolherOpcaoSimples(' + gi + ',' + oi + ')');
+                }).join('') + '</div>';
+        });
+        if (item.extras && item.extras.length) {
+            html += '<div style="font-weight:800;margin:12px 0 8px">Extras</div><div>' +
+                item.extras.map(function (ex, i) {
+                    return chip((st.extras[i] ? '✅ ' : '') + Utils.escapeHtml(ex.nome) + ' +' + Utils.formatCurrency(ex.preco),
+                        !!st.extras[i], 'alternarExtraSimples(' + i + ')');
+                }).join('') + '</div>';
+        }
+        var total = (st.variacao ? st.variacao.preco : item.preco) +
+            (item.extras || []).reduce(function (t, ex, i) { return t + (st.extras[i] ? ex.preco : 0); }, 0);
+        var faltaObrigatorio = (item.opcoes || []).some(function (g, gi) { return g.obrigatorio && !st.opcoes[gi]; });
+        html += '<div style="display:flex;gap:10px;margin-top:18px">' +
+            '<button type="button" onclick="fecharEscolhaItemSimples()" style="flex:1;padding:13px;border-radius:12px;border:1px solid #ccc;background:#f5f5f5;font-weight:800;cursor:pointer">Cancelar</button>' +
+            '<button type="button" ' + (faltaObrigatorio ? 'disabled style="flex:2;padding:13px;border-radius:12px;border:0;background:#bbb;color:#fff;font-weight:800"' :
+                'onclick="confirmarEscolhaItemSimples()" style="flex:2;padding:13px;border-radius:12px;border:0;background:var(--primary,#c23b2c);color:#fff;font-weight:800;cursor:pointer"') +
+            '>Adicionar · ' + Utils.formatCurrency(total) + '</button></div></div>';
+        el.innerHTML = html;
+    }
+    function escolherVariacaoSimples(i) { _escolhaSimplesAtual.variacao = _escolhaSimplesAtual.item.variacoes[i]; renderEscolhaItemSimples(); }
+    function alternarExtraSimples(i) { _escolhaSimplesAtual.extras[i] = !_escolhaSimplesAtual.extras[i]; renderEscolhaItemSimples(); }
+    function escolherOpcaoSimples(gi, oi) {
+        var st = _escolhaSimplesAtual, grupo = st.item.opcoes[gi], op = grupo.itens[oi];
+        if (grupo.tipo === 'unico') st.opcoes[gi] = op;
+        else { st.opcoes[gi] = st.opcoes[gi] || {}; st.opcoes[gi][op] = !st.opcoes[gi][op]; }
+        renderEscolhaItemSimples();
+    }
+    function confirmarEscolhaItemSimples() {
+        var st = _escolhaSimplesAtual; if (!st) return;
+        var item = st.item, partes = [], total = st.variacao ? st.variacao.preco : item.preco;
+        (item.opcoes || []).forEach(function (grupo, gi) {
+            if (grupo.tipo === 'unico') { if (st.opcoes[gi]) partes.push(grupo.titulo + ': ' + st.opcoes[gi]); }
+            else {
+                var sel = grupo.itens.filter(function (op) { return st.opcoes[gi] && st.opcoes[gi][op]; });
+                if (sel.length) partes.push(grupo.titulo + ': ' + sel.join(', '));
+            }
+        });
+        (item.extras || []).forEach(function (ex, i) {
+            if (st.extras[i]) { partes.push(ex.nome); total += ex.preco; }
+        });
+        addToCartSimple(item.id, { rotulo: st.variacao ? st.variacao.rotulo : '', preco: total, obs: partes.join(' · ') });
+        fecharEscolhaItemSimples();
     }
 
     function animateCartButton() {
@@ -13472,7 +14173,7 @@
         if (!item || typeof item !== 'object') return false;
         var nome = textoSemAcentoContato(item.nome || '');
         if (item.isPromo || item.promo || nome.indexOf('combo familia') !== -1) return true;
-        if (item.categoria === 'bebidas' || item.isNcGuarana || item.isBordaUpsell) return false;
+        if ((item.categoria && !ehCategoriaPizzaSuper10(item.categoria)) || item.isNcGuarana || item.isBordaUpsell) return false;
         if (item.categoria === 'chef' || item.categoria === 'pizzas' || item.categoria === 'doces') return true;
         if (item.tamanho || item.isMultiFlavors || item.isMontarPizza) return true;
         if (Array.isArray(item.flavors) && item.flavors.length) return true;
@@ -14376,37 +15077,30 @@
     // ==========================================
     // FILTROS E BUSCA
     // ==========================================
+    function renderCategoryTabs() {
+        var el = document.getElementById('categories');
+        if (!el) return;
+        var presentes = {};
+        (CARDAPIO || []).forEach(function (i) { if (i && i.categoria) presentes[i.categoria] = true; });
+        var cats = [{ id: 'todos', rotulo: 'Todos', icone: '🍽️' }].concat(
+            CATEGORIAS_SUPER10.filter(function (c) { return presentes[c.id]; }));
+        if (AppState.currentCategory !== 'todos' && !presentes[AppState.currentCategory]) AppState.currentCategory = 'todos';
+        el.innerHTML = cats.map(function (c) {
+            var ativa = AppState.currentCategory === c.id;
+            return '<button class="category-btn' + (ativa ? ' active' : '') + '" data-cat="' + c.id +
+                '" onclick="filterCategory(\'' + c.id + '\')" role="tab" aria-selected="' + ativa + '">' +
+                c.icone + ' ' + c.rotulo + '</button>';
+        }).join('');
+    }
     function filterCategory(category) {
         AppState.currentCategory = category;
-        
-        const buttons = document.querySelectorAll('.category-btn');
-        const categories = ['todos', 'chef', 'pizzas', 'doces', 'bebidas'];
-        
-        buttons.forEach((btn, index) => {
-            const isActive = categories[index] === category;
-            btn.classList.toggle('active', isActive);
-            btn.setAttribute('aria-selected', isActive);
-        });
-        
-        const titles = {
-            'todos': '<i class="fas fa-utensils"></i> Cardápio Completo',
-            'chef': '<i class="fas fa-hat-chef"></i> Pizzas do Chef',
-            'pizzas': '<i class="fas fa-pizza-slice"></i> Pizzas Tradicionais',
-            'doces': '<i class="fas fa-candy-cane"></i> Pizzas Doces',
-            'bebidas': '<i class="fas fa-glass-whiskey"></i> Bebidas'
-        };
-        
-        document.getElementById('sectionTitle').innerHTML = titles[category];
-        
-        let items;
-        if (category === 'todos') {
-            items = CARDAPIO;
-        } else {
-            items = CARDAPIO.filter(item => item.categoria === category);
-        }
-        
+        renderCategoryTabs();
+        var info = categoriaInfoSuper10(category);
+        document.getElementById('sectionTitle').innerHTML = category === 'todos'
+            ? '<i class="fas fa-utensils"></i> Cardápio Completo'
+            : info.icone + ' ' + info.rotulo;
+        var items = category === 'todos' ? CARDAPIO : CARDAPIO.filter(function (item) { return item.categoria === category; });
         renderMenu(items);
-        
         document.querySelector('.menu-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -14754,7 +15448,7 @@
         if (!item) return 'pizza';
         if (item.isPromo || item.promo) return 'combo';
         if (item.isBordaUpsell) return 'borda';
-        if (item.categoria === 'bebidas') return 'bebida';
+        if (item.categoria && !ehCategoriaPizzaSuper10(item.categoria)) return 'bebida';
         if (typeof itemEhPizzaContato === 'function' && !itemEhPizzaContato(item)) {
             var nome = (typeof textoSemAcentoContato === 'function')
                 ? textoSemAcentoContato(item.nome || '') : String(item.nome || '').toLowerCase();
@@ -17073,7 +17767,7 @@ function closeLastOrdersModal() {
 
     // Pizzas do pedido que ainda podem receber borda (combos já trazem borda grátis)
     function upsellPizzaElegivel(i) {
-        return i.categoria !== 'bebidas' && !i.isPromo && !i.isBordaUpsell &&
+        return ehCategoriaPizzaSuper10(i.categoria) && !i.isPromo && !i.isBordaUpsell &&
             !!(i.tamanho || i.isMultiFlavors || i.isMontarPizza) &&
             (!i.borda || i.borda === 'Sem Borda Recheada');
     }
@@ -20378,7 +21072,7 @@ function closeLastOrdersModal() {
         // 2) "TURBINE SUA PIZZA" só quando ainda não tem borda
         // ======================================================
         function ehPizzaItem(i) {
-            return i.categoria !== 'bebidas' && !!(i.tamanho || i.isMultiFlavors || i.isMontarPizza || i.isPromo);
+            return ehCategoriaPizzaSuper10(i.categoria) && !!(i.tamanho || i.isMultiFlavors || i.isMontarPizza || i.isPromo);
         }
         function pedidoJaTemBorda() {
             return AppState.cart.some(i =>
@@ -20645,7 +21339,7 @@ function closeLastOrdersModal() {
         let qpExtraCb = null; // quando preenchido, a janela devolve a pizza escolhida em vez de ir direto p/ o carrinho
 
         function qpPizzas() {
-            return CARDAPIO.filter(i => i.categoria !== 'bebidas' && i.precoGrande);
+            return CARDAPIO.filter(i => ehItemPizzaSuper10(i) && i.precoGrande);
         }
         function qpPrecoUnit(sabor) {
             return qpState.tamanho === 'media' ? sabor.preco : sabor.precoGrande;
@@ -21029,7 +21723,7 @@ function closeLastOrdersModal() {
   function R(v){return 'R$ '+v.toFixed(2).replace('.',',');}
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var B={tam:'',n:0,sab:['','',''],borda:'sem_borda',qtd:1};
-  function pool(n){return CARDAPIO.filter(function(p){return p.categoria!=='bebidas'&&p.precoGrande;});}
+  function pool(n){return CARDAPIO.filter(function(p){return ehItemPizzaSuper10(p)&&p.precoGrande;});}
   function foraAgenda(p){return S.modo!=='evento'&&B.tam==='grande'&&B.n===3&&promoTresSaborFora(p);}
   function invalidosAgenda(){if(S.modo==='evento')return[];var nomes=[];S.pizzas.forEach(function(z){if(z.tam==='grande'&&z.sab.length===3)promoTresSaboresInvalidos(z.sab.map(byId)).forEach(function(n){if(nomes.indexOf(n)<0)nomes.push(n);});});return nomes;}
   function bebs(){return CARDAPIO.filter(function(p){return p.categoria==='bebidas';});}
@@ -21505,13 +22199,32 @@ function closeLastOrdersModal() {
     }
     function vozPizzasCardapio() {
         return (typeof CARDAPIO !== 'undefined' ? CARDAPIO : []).filter(function (i) {
-            return i && i.categoria !== 'bebidas' && (i.precoGrande || i.preco);
+            return i && ehItemPizzaSuper10(i) && (i.precoGrande || i.preco);
         });
     }
     function vozBebidasCardapio() {
-        return (typeof CARDAPIO !== 'undefined' ? CARDAPIO : []).filter(function (i) {
-            return i && i.categoria === 'bebidas';
+        // Itens simples de todas as categorias (hamburguer, hot dog,
+        // batata, macarrao, caldo, pastel, acai, sobremesas, bebidas,
+        // suco). Item com variacoes vira uma entrada por tamanho; a
+        // variacao padrao (a do meio) vem primeiro para o nome pelado
+        // ("um acai") cair nela, e o tamanho falado vence pelo apelido
+        // mais longo ("acai 500ml").
+        var saida = [];
+        (typeof CARDAPIO !== 'undefined' ? CARDAPIO : []).forEach(function (i) {
+            if (!i || ehItemPizzaSuper10(i)) return;
+            if (Array.isArray(i.variacoes) && i.variacoes.length) {
+                var vars = i.variacoes.slice();
+                var meio = Math.floor(vars.length / 2);
+                var ordenadas = [vars[meio]].concat(vars.filter(function (_, k) { return k !== meio; }));
+                ordenadas.forEach(function (v) {
+                    saida.push(Object.assign({}, i, {
+                        nome: i.nome + ' ' + v.rotulo, preco: v.preco, variacao: v.rotulo,
+                        _nomeBase: i.nome
+                    }));
+                });
+            } else saida.push(i);
         });
+        return saida;
     }
     function vozBordasAtivas() {
         return (typeof BORDAS !== 'undefined' ? BORDAS : []).filter(vozItemAtivo);
@@ -21690,6 +22403,29 @@ function closeLastOrdersModal() {
         return '';
     }
     function vozAliasesBebida(item) {
+        if (item.categoria && item.categoria !== 'bebidas') {
+            var setS = {};
+            function addS(a) { a = vozNorm(a); if (a.length >= 3) setS[a] = true; }
+            addS(item.nome);
+            if (item._nomeBase) {
+                addS(item._nomeBase);
+                addS(item._nomeBase + ' ' + item.variacao);
+                if (/^\d+ml$/i.test(item.variacao || '')) {
+                    addS(item._nomeBase + ' de ' + item.variacao);
+                    addS(item._nomeBase + ' ' + String(item.variacao).replace(/ml/i, ' ml'));
+                }
+                if (/^[PMG]$/i.test(item.variacao || '')) {
+                    addS(item._nomeBase + ' tamanho ' + item.variacao);
+                    addS(item._nomeBase + ' ' + ({ P: 'pequeno', M: 'medio', G: 'grande' })[String(item.variacao).toUpperCase()]);
+                }
+            }
+            addS(vozNorm(item._nomeBase || item.nome) + 's');
+            addS(vozNorm(item._nomeBase || item.nome).replace(/\bpastel\b/g, 'pasteis').replace(/l$/, 'is'));
+            var curto = vozNorm(item.nome).replace(/^x /, 'xis ').replace(/^dog /, 'hot dog ');
+            addS(curto);
+            if (/^x-/.test(vozNorm(item._nomeBase || item.nome))) addS('xis ' + vozNorm(item.nome).replace(/^x /, ''));
+            return Object.keys(setS);
+        }
         var marca = vozMarcaBebida(item);
         var tam = vozTamanhoBebida(item);
         var set = {};
@@ -22499,7 +23235,7 @@ function closeLastOrdersModal() {
                     : (/grande/.test(vozNorm(item.tamanho || item.nome)) ? 'grande' : '');
                 var bordaNome = item.borda || (item.comboDetails && item.comboDetails.borda ? 'Borda de ' + item.comboDetails.borda : '');
                 var marca = vozMarcaBebida(item);
-                var bebida = item.categoria === 'bebidas' ||
+                var bebida = (item.categoria && !ehCategoriaPizzaSuper10(item.categoria)) ||
                     (!saboresNomes.length && !item.tamanho && /^(coca|guarana|fanta|sprite)$/.test(marca) &&
                      /(2l|1 5l|600ml|lata)/.test(vozNorm(item.nome)));
                 entradas.push({
@@ -23256,7 +23992,7 @@ function closeLastOrdersModal() {
                 entrada.item.nome = acao.nova.nome;
                 entrada.item.preco = acao.nova.preco;
                 entrada.item.imagem = acao.nova.imagem;
-                entrada.item.categoria = 'bebidas';
+                entrada.item.categoria = acao.nova.categoria || 'bebidas';
                 vozSalvarCarrinhoSePreciso(entrada);
             }
             vozConfirmarEdicao('Troquei a bebida.', entrada.qty + 'x ' + acao.nova.nome + ' — ' +
@@ -24264,7 +25000,10 @@ function closeLastOrdersModal() {
             }
         });
         voz.bebidas.forEach(function (b) {
-            for (var i = 0; i < b.qty; i++) addToCartSimple(b.item.id);
+            for (var i = 0; i < b.qty; i++) {
+                if (b.item.variacao) addToCartSimple(b.item.id, { rotulo: b.item.variacao, preco: b.item.preco, obs: '' });
+                else addToCartSimple(b.item.id);
+            }
         });
         try { saveCart(); renderCart(); } catch (e) {}
         var nomeSalvo = '', telSalvo = '', endSalvo = '';
@@ -24456,7 +25195,7 @@ function closeLastOrdersModal() {
         }
         function vendaPizzasAtivas() {
             return (typeof CARDAPIO !== 'undefined' && Array.isArray(CARDAPIO) ? CARDAPIO : []).filter(function (i) {
-                return i && i.precoGrande != null && i.categoria !== 'bebidas' &&
+                return i && i.precoGrande != null && ehItemPizzaSuper10(i) &&
                     i.ativo !== false && i.ativa !== false && Number(i.precoGrande) > 0;
             });
         }
