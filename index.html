@@ -1045,5 +1045,197 @@ function sendWhatsApp(){
   window.open(url, '_blank');
 }
 </script>
+<script>
+/* =========================================================
+   LIGAÇÃO INVISÍVEL COM O PDV (13/12/2026)
+   Nada muda na tela, nos textos nem no fluxo do cliente:
+   ao tocar no mesmo botão de enviar, o pedido também é
+   gravado em super10/pedidos (nó isolado do Super-10) no
+   formato que o PDV novo já escuta, e o WhatsApp abre como
+   sempre — mesmo se a gravação falhar ou demorar.
+   ========================================================= */
+(function(){
+  var DB = 'https://pizza-perfect-de5ba-default-rtdb.firebaseio.com';
+  var FILA_KEY = 'super10_pedidos_pendentes_v1';
+  var ULTIMO_KEY = 'super10_ultimo_pedido_v1';
+  var enviando = false;
+
+  function lerJSON(chave, padrao){
+    try { var v = JSON.parse(localStorage.getItem(chave) || 'null'); return (v === null || v === undefined) ? padrao : v; }
+    catch(e){ return padrao; }
+  }
+  function gravarJSON(chave, valor){
+    try { localStorage.setItem(chave, JSON.stringify(valor)); } catch(e){}
+  }
+  function semAcento(s){
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+  function ehRetirada(addr){
+    var a = semAcento(addr);
+    return a === 'retirada' || a === 'retirar' || a === 'balcao' ||
+           a.indexOf('retirada') === 0 || a.indexOf('retirar no') === 0 ||
+           a.indexOf('buscar no balcao') === 0 || a.indexOf('pegar no balcao') === 0;
+  }
+  // Categoria do item pelo cardápio original (o carrinho só guarda
+  // nome/meta/preço). Pizza é a que tem Tamanho M/G na meta.
+  function categoriaDoItem(entry){
+    var meta = String(entry.meta || '');
+    var ehPizza = /^Tamanho [MG](\s|·|$)/.test(meta);
+    var achadas = [];
+    try {
+      MENU.forEach(function(cat){
+        var nomes = [];
+        if (cat.items) nomes = cat.items.map(function(i){ return i.name; });
+        if (cat.sobremesas) nomes = nomes.concat(cat.sobremesas.map(function(i){ return i.name; }));
+        if (cat.type === 'macarrao') nomes.push('Macarrão montado');
+        if (cat.type === 'mixed-acai') nomes.push('Açaí');
+        if (nomes.indexOf(entry.name) !== -1) achadas.push(cat);
+      });
+    } catch(e){}
+    if (ehPizza) {
+      var pizza = achadas.filter(function(c){ return c.type === 'pizza'; })[0];
+      return pizza ? pizza.label : 'Pizzas';
+    }
+    var simples = achadas.filter(function(c){ return c.type !== 'pizza'; })[0];
+    if (simples) {
+      if (entry.name === 'Açaí') return 'Açaí';
+      if (achadas.some(function(c){ return c.id === 'acai'; }) &&
+          simples.sobremesas && simples.sobremesas.some(function(i){ return i.name === entry.name; })) return 'Sobremesas';
+      return simples.label;
+    }
+    return achadas.length ? achadas[0].label : '';
+  }
+  function montarItem(entry){
+    var meta = String(entry.meta || '');
+    var m = meta.match(/^Tamanho ([MG])(?:\s*·\s*(.*))?$/);
+    var item = {
+      nome: entry.name,
+      categoria: categoriaDoItem(entry),
+      qtd: entry.qty || 1,
+      preco: entry.unitPrice
+    };
+    if (m && item.categoria.indexOf('Pizza') === 0) {
+      item.tamanho = (m[1] === 'M') ? 'Média' : 'Grande';
+      if (m[2]) { item.ob = m[2]; item.adicionais = m[2].replace(/^Adicional:\s*/i, '').split(',').map(function(s){ return s.trim(); }).filter(Boolean); }
+    } else if (meta) {
+      item.variacao = meta;
+      item.ob = meta;
+    }
+    return item;
+  }
+  function montarPedido(){
+    var name = document.getElementById('custName').value.trim();
+    var addr = document.getElementById('custAddr').value.trim();
+    var retirada = ehRetirada(addr);
+    var total = cart.reduce(function(s,i){ return s + i.unitPrice * i.qty; }, 0);
+    var agora = new Date();
+    // Mesmo carrinho/nome/endereço reenviado em até 15 min (toque
+    // duplo, voltar e enviar de novo) reaproveita o mesmo id: a
+    // gravação é no mesmo nó e o PDV não duplica a comanda.
+    var fp = JSON.stringify([cart, name, addr]);
+    var ultimo = lerJSON(ULTIMO_KEY, null);
+    var id;
+    if (ultimo && ultimo.fp === fp && ultimo.id && (Date.now() - (ultimo.em || 0)) < 15 * 60 * 1000) {
+      id = ultimo.id;
+    } else {
+      id = 's10_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      gravarJSON(ULTIMO_KEY, { fp: fp, id: id, em: Date.now() });
+    }
+    return {
+      id: id,
+      status: 'novo',
+      origem: 'super10',
+      canal: 'cardapio-original',
+      data: agora.toISOString(),
+      criadoEm: agora.getTime(),
+      itens: cart.map(montarItem),
+      total: Math.round(total * 100) / 100,
+      taxa: 0,
+      quadra: '',
+      pagamento: 'dinheiro',
+      pagamentoInformado: false,
+      valorPago: 0,
+      entrega: retirada ? 'retirada' : (addr ? 'entrega' : 'nao informado'),
+      obs: retirada ? 'Retirada no balcão' : '',
+      cliente: {
+        nome: name,
+        telefone: '',
+        endereco: retirada ? '' : addr
+      },
+      seloCliente: ''
+    };
+  }
+  function gravarPedido(pedido, timeoutMs){
+    return new Promise(function(resolve){
+      var pronto = false;
+      var timer = setTimeout(function(){ if (!pronto) { pronto = true; resolve(false); } }, timeoutMs);
+      try {
+        fetch(DB + '/super10/pedidos/' + encodeURIComponent(pedido.id) + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pedido)
+        }).then(function(r){
+          if (!pronto) { pronto = true; clearTimeout(timer); resolve(!!(r && r.ok)); }
+        }).catch(function(){
+          if (!pronto) { pronto = true; clearTimeout(timer); resolve(false); }
+        });
+      } catch(e) {
+        if (!pronto) { pronto = true; clearTimeout(timer); resolve(false); }
+      }
+    });
+  }
+  function enfileirar(pedido){
+    var fila = lerJSON(FILA_KEY, []);
+    if (!Array.isArray(fila)) fila = [];
+    if (!fila.some(function(p){ return p && p.id === pedido.id; })) fila.push(pedido);
+    gravarJSON(FILA_KEY, fila);
+  }
+  var descarregando = false;
+  function descarregarFila(){
+    if (descarregando) return;
+    var fila = lerJSON(FILA_KEY, []);
+    if (!Array.isArray(fila) || !fila.length) return;
+    descarregando = true;
+    var restantes = fila.slice();
+    (function proximo(){
+      if (!restantes.length) { descarregando = false; gravarJSON(FILA_KEY, []); return; }
+      var pedido = restantes[0];
+      gravarPedido(pedido, 8000).then(function(ok){
+        if (ok) { restantes.shift(); gravarJSON(FILA_KEY, restantes); proximo(); }
+        else { descarregando = false; }
+      });
+    })();
+  }
+
+  var enviarOriginal = window.sendWhatsApp;
+  window.sendWhatsApp = function(){
+    if (!cart.length || enviando) { if (!cart.length) enviarOriginal(); return; }
+    enviando = true;
+    var pedido = null;
+    try { pedido = montarPedido(); } catch(e) { pedido = null; }
+    var abrirWhatsApp = function(){
+      enviando = false;
+      enviarOriginal();
+    };
+    if (!pedido) { abrirWhatsApp(); return; }
+    // Espera curta pela confirmação; demorou ou falhou, o pedido
+    // fica na fila deste aparelho e o WhatsApp abre mesmo assim.
+    gravarPedido(pedido, 3500).then(function(ok){
+      if (!ok) enfileirar(pedido);
+      abrirWhatsApp();
+    }).catch(function(){
+      enfileirar(pedido);
+      abrirWhatsApp();
+    });
+  };
+
+  window.addEventListener('online', descarregarFila);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) descarregarFila();
+  });
+  setInterval(descarregarFila, 60000);
+  descarregarFila();
+})();
+</script>
 </body>
 </html>
