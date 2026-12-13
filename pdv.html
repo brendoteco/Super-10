@@ -6841,6 +6841,12 @@
         // Aqui vai só o SHA-256 dela. A conferência é por hash
         // (crypto.subtle) e a troca é em Configurações → Segurança.
         var PDV_SENHA_HASH = 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2'; // Super-10: senha inicial do admin definida pelo Bruno (só o hash)
+        // Carimbo da definição da senha padrão (13/12/2026): estado
+        // local/nuvem anterior a ele (inclusive senha criada ao abrir
+        // versão anterior) é substituído pela senha definida; troca
+        // consciente posterior em Config > Segurança tem carimbo
+        // maior e continua valendo/sincronizando.
+        var PDV_SENHA_PADRAO_EM = 1797156555000;
 
         let state = {
             comandas: [],
@@ -6870,7 +6876,7 @@
                 telefone: '(61) 9156-9581',
                 endereco: 'Rua Santo André, QD 07 LT 35, Jardim Zuleika, Luziânia - GO',
                 senha: 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2',
-                senhaAdminAtualizadoEm: 0,
+                senhaAdminAtualizadoEm: PDV_SENHA_PADRAO_EM,
                 larguraPapel: 32,
                 whatsappComanda: '',
                 super10: {
@@ -9664,19 +9670,29 @@
         // Confere a senha digitada com a senha atual (modelo de hash).
         // Migra sozinha senhas antigas guardadas em texto claro.
         async function conferirSenhaPDV(senhaDigitada) {
+            migrarSenhaPDV();
             var salvo = (state.config && state.config.senha) || '';
             if (!/^[0-9a-f]{64}$/.test(salvo)) salvo = PDV_SENHA_HASH;
             return (await hashSenhaPDV(senhaDigitada)) === salvo;
         }
 
-        // Migração: a senha padrão antiga em texto claro vira o hash da senha atual.
+        // Migração da senha do admin: qualquer estado anterior à
+        // definição da senha padrão (sem carimbo, carimbo antigo ou
+        // senha criada ao abrir versão anterior) passa a valer a
+        // senha definida. Só troca consciente posterior (carimbo
+        // maior que o da definição) é preservada.
         function migrarSenhaPDV() {
             try {
                 if (!state.config) state.config = {};
-                if (!/^[0-9a-f]{64}$/.test(state.config.senha || '')) {
-                    state.config.senha = PDV_SENHA_HASH;
-                    if (typeof state.config.senhaAdminAtualizadoEm !== 'number') state.config.senhaAdminAtualizadoEm = 0;
-                    saveData();
+                var em = (typeof state.config.senhaAdminAtualizadoEm === 'number' && isFinite(state.config.senhaAdminAtualizadoEm))
+                    ? state.config.senhaAdminAtualizadoEm : 0;
+                var hashValido = /^[0-9a-f]{64}$/.test(state.config.senha || '');
+                if (!hashValido || em <= PDV_SENHA_PADRAO_EM) {
+                    if (state.config.senha !== PDV_SENHA_HASH || em !== PDV_SENHA_PADRAO_EM) {
+                        state.config.senha = PDV_SENHA_HASH;
+                        state.config.senhaAdminAtualizadoEm = PDV_SENHA_PADRAO_EM;
+                        saveData();
+                    }
                 }
             } catch (e) {}
         }
@@ -9803,6 +9819,7 @@
         }
         // Foto atual de cada área (só configuração do negócio).
         function pdvSyncColetar() {
+            try { migrarSenhaPDV(); } catch (e) {}
             try { aplicarRegistroFotosCardapio(state.CARDAPIO); } catch (e) {}
             var config = pdvSyncClone(state.config || {});
             delete config.senha; // hash do admin vai só na área segurancaAdmin
@@ -9811,7 +9828,7 @@
             return {
                 segurancaAdmin: {
                     senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : PDV_SENHA_HASH),
-                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0
+                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : PDV_SENHA_PADRAO_EM
                 },
                 geral: config,
                 cardapio: pdvSyncClone(state.CARDAPIO || []),
@@ -9840,6 +9857,7 @@
         // Aplica uma área vinda do outro celular e redesenha as telas.
         function pdvSyncAplicarArea(area, dados) {
             if (dados === undefined || dados === null) return;
+            try { migrarSenhaPDV(); } catch (e) {}
             pdvSync.aplicando = true;
             try {
                 if (area === 'segurancaAdmin') {
@@ -9849,7 +9867,14 @@
                     // aparelho velho não desfaz a troca).
                     var emRemoto = (typeof dados.atualizadoEm === 'number') ? dados.atualizadoEm : 0;
                     var emLocal = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0;
-                    if (/^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
+                    // Nuvem anterior à definição da senha padrão não
+                    // entra: vale a definida (ou troca posterior local).
+                    if (emRemoto <= PDV_SENHA_PADRAO_EM) {
+                        if (emLocal <= PDV_SENHA_PADRAO_EM) {
+                            state.config.senha = PDV_SENHA_HASH;
+                            state.config.senhaAdminAtualizadoEm = PDV_SENHA_PADRAO_EM;
+                        }
+                    } else if (/^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
                         if (!state.config) state.config = {};
                         state.config.senha = dados.senhaHash;
                         state.config.senhaAdminAtualizadoEm = emRemoto;
@@ -10055,7 +10080,9 @@
                 // Senha do admin: troca local mais nova (carimbo do
                 // próprio dado) nunca é desfeita por nuvem velha.
                 if (area === 'segurancaAdmin' && fotoLocal[area] &&
-                    (fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0)) {
+                    ((fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0) ||
+                     (((reg.dados && reg.dados.atualizadoEm) || 0) <= PDV_SENHA_PADRAO_EM &&
+                      fotoLocal[area].senhaHash !== (reg.dados && reg.dados.senhaHash)))) {
                     pdvSync.fila[area] = true;
                     return;
                 }
@@ -17348,7 +17375,7 @@
             // A senha é guardada só como SHA-256, nunca em texto claro,
             // e o hash sincroniza para os outros celulares.
             state.config.senha = await hashSenhaPDV(newPass);
-            state.config.senhaAdminAtualizadoEm = Date.now();
+            state.config.senhaAdminAtualizadoEm = Math.max(Date.now(), PDV_SENHA_PADRAO_EM + 1);
             saveData();
             try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
 
