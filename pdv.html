@@ -6843,14 +6843,15 @@
         // Aqui vai só o SHA-256 dela. A conferência é por hash
         // (crypto.subtle) e a troca é em Configurações → Segurança.
         // REINÍCIO da senha do admin (13/12/2026, pedido do Bruno):
-        // não há senha padrão no código. Estado local/nuvem com
-        // carimbo até este reinício (inclusive senha padrão anterior
-        // ou criada ao abrir versão anterior) é apagado e a tela de
-        // bloqueio pede CRIAR a senha no primeiro acesso. A senha
-        // criada (e trocas posteriores em Config > Segurança) tem
-        // carimbo maior que o reinício, sincroniza entre celulares
-        // e nunca é desfeita pelo reinício.
-        var PDV_SENHA_REINICIO_EM = 1797157500000;
+        // não há senha padrão no código. O reinício é por VERSÃO
+        // inteira, independente de relógio/carimbo: qualquer estado
+        // local ou da nuvem sem esta versão (inclusive senha padrão
+        // anterior, senha criada ao abrir versão anterior ou estado
+        // com carimbo gigante/futuro) é apagado e a tela de bloqueio
+        // pede CRIAR a senha no primeiro acesso. A senha criada nesta
+        // versão (e trocas posteriores em Config > Segurança)
+        // sincroniza entre celulares e nunca é desfeita pelo reinício.
+        var PDV_SENHA_REINICIO_VERSAO = 2026121302;
 
         let state = {
             comandas: [],
@@ -6880,7 +6881,10 @@
                 telefone: '(61) 9156-9581',
                 endereco: 'Rua Santo André, QD 07 LT 35, Jardim Zuleika, Luziânia - GO',
                 senha: '',
-                senhaAdminAtualizadoEm: PDV_SENHA_REINICIO_EM,
+                senhaAdminAtualizadoEm: 0,
+                // 0 de propósito: estado salvo antigo, sem o campo,
+                // não pode herdar a versão nova no merge do loadData.
+                senhaAdminVersao: 0,
                 larguraPapel: 32,
                 whatsappComanda: '',
                 super10: {
@@ -9680,38 +9684,47 @@
             return (await hashSenhaPDV(senhaDigitada)) === salvo;
         }
 
-        // true quando ainda não existe senha do admin pós-reinício:
-        // a tela de bloqueio pede criar a senha (primeiro acesso).
+        // Versão inteira do estado da senha; ausente/inválida = 0
+        // (estado de qualquer versão anterior ao reinício).
+        function versaoSenhaAdmin(valor) {
+            var v = Number(valor);
+            return (isFinite(v) && v > 0) ? Math.floor(v) : 0;
+        }
+
+        // true quando ainda não existe senha do admin criada nesta
+        // versão do reinício: a tela pede criar (primeiro acesso).
         function senhaAdminPrecisaCriar() {
             migrarSenhaPDV();
             return !/^[0-9a-f]{64}$/.test((state.config && state.config.senha) || '');
         }
 
-        // Carimbo novo sempre maior que o reinício e que o atual,
-        // para criação/troca vencer qualquer estado antigo.
+        // Carimbo só ordena criação/troca DENTRO da mesma versão;
+        // quem decide o reinício é a versão, nunca o relógio.
         function proximoCarimboSenhaAdmin() {
-            var atual = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number')
+            var atual = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number' && isFinite(state.config.senhaAdminAtualizadoEm))
                 ? state.config.senhaAdminAtualizadoEm : 0;
-            return Math.max(Date.now(), PDV_SENHA_REINICIO_EM + 1, atual + 1);
+            return Math.max(Date.now(), atual + 1);
         }
 
-        // Reinício da senha do admin: qualquer estado até o carimbo
-        // do reinício (sem carimbo, senha padrão anterior ou criada
-        // ao abrir versão anterior) é apagado — fica sem senha e a
-        // tela pede criar no primeiro acesso. Só senha criada/trocada
-        // depois do reinício (carimbo maior + hash válido) é mantida.
+        // Reinício da senha do admin por VERSÃO: estado local sem a
+        // versão do reinício é apagado, tenha o carimbo que tiver
+        // (inclusive gigante/futuro) — fica sem senha e a tela pede
+        // criar no primeiro acesso. Só senha com a versão do
+        // reinício (ou maior) + hash válido é mantida.
         function migrarSenhaPDV() {
             try {
                 if (!state.config) state.config = {};
-                var em = (typeof state.config.senhaAdminAtualizadoEm === 'number' && isFinite(state.config.senhaAdminAtualizadoEm))
-                    ? state.config.senhaAdminAtualizadoEm : 0;
+                var versao = versaoSenhaAdmin(state.config.senhaAdminVersao);
                 var hashValido = /^[0-9a-f]{64}$/.test(state.config.senha || '');
-                if (em <= PDV_SENHA_REINICIO_EM || !hashValido) {
-                    if (state.config.senha !== '' || em !== PDV_SENHA_REINICIO_EM) {
-                        state.config.senha = '';
-                        state.config.senhaAdminAtualizadoEm = PDV_SENHA_REINICIO_EM;
+                if (versao < PDV_SENHA_REINICIO_VERSAO || !hashValido) {
+                    var mudou = state.config.senha !== '' || versao !== PDV_SENHA_REINICIO_VERSAO ||
+                        state.config.senhaAdminAtualizadoEm !== 0;
+                    state.config.senha = '';
+                    state.config.senhaAdminAtualizadoEm = 0;
+                    state.config.senhaAdminVersao = PDV_SENHA_REINICIO_VERSAO;
+                    if (mudou) {
                         // Sem senha criada, ninguém fica "já desbloqueado"
-                        // de sessão anterior: a próxima abertura pede criar.
+                        // de sessão anterior: a abertura pede criar.
                         try { sessionStorage.removeItem(PDV_DESBLOQUEIO_KEY); } catch (e2) {}
                         saveData();
                     }
@@ -9780,6 +9793,7 @@
                 try { novoHash = await hashSenhaPDV(senha); } catch (e) { novoHash = ''; }
                 if (!novoHash) { mostrarErro('Não foi possível criar a senha neste navegador. Abra o PDV pelo link https.'); return; }
                 state.config.senha = novoHash;
+                state.config.senhaAdminVersao = Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin(state.config.senhaAdminVersao));
                 state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
                 saveData();
                 try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
@@ -9900,7 +9914,8 @@
             return {
                 segurancaAdmin: {
                     senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : ''),
-                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : PDV_SENHA_REINICIO_EM
+                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0,
+                    versao: Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin((state.config || {}).senhaAdminVersao))
                 },
                 geral: config,
                 cardapio: pdvSyncClone(state.CARDAPIO || []),
@@ -9937,21 +9952,28 @@
                     // entra se for igual ou mais nova que a deste
                     // aparelho (troca feita em outro celular vale aqui;
                     // aparelho velho não desfaz a troca).
-                    var emRemoto = (typeof dados.atualizadoEm === 'number') ? dados.atualizadoEm : 0;
+                    var emRemoto = (typeof dados.atualizadoEm === 'number' && isFinite(dados.atualizadoEm)) ? dados.atualizadoEm : 0;
                     var emLocal = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0;
-                    // Nuvem até o reinício não entra: senha antiga
-                    // nunca ressuscita. Só senha criada/trocada depois
-                    // do reinício, igual ou mais nova que a local, entra
-                    // (outro celular criou: aqui passa a pedir essa).
-                    if (emRemoto > PDV_SENHA_REINICIO_EM && /^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
+                    var versaoRemota = versaoSenhaAdmin(dados.versao);
+                    var versaoLocal = versaoSenhaAdmin(state.config && state.config.senhaAdminVersao);
+                    var localTemSenha = /^[0-9a-f]{64}$/.test((state.config && state.config.senha) || '');
+                    // Nuvem sem a versão do reinício não entra, tenha
+                    // o carimbo que tiver: senha antiga nunca
+                    // ressuscita. Senha criada nesta versão em outro
+                    // celular entra aqui (passa a pedir essa); já tendo
+                    // senha, só troca igual/mais nova na mesma versão.
+                    if (versaoRemota >= PDV_SENHA_REINICIO_VERSAO && /^[0-9a-f]{64}$/.test(dados.senhaHash || '') &&
+                        (versaoRemota > versaoLocal || !localTemSenha || emRemoto >= emLocal)) {
                         if (!state.config) state.config = {};
                         state.config.senha = dados.senhaHash;
                         state.config.senhaAdminAtualizadoEm = emRemoto;
+                        state.config.senhaAdminVersao = versaoRemota;
                         try { atualizarTelaBloqueioSenha(); } catch (e) {}
                     }
                 } else if (area === 'geral') {
                     var senhaLocal = state.config ? state.config.senha : undefined;
                     var senhaEmLocal = state.config ? state.config.senhaAdminAtualizadoEm : undefined;
+                    var senhaVersaoLocal = state.config ? state.config.senhaAdminVersao : undefined;
                     var dadosGeral = pdvSyncClone(dados);
                     // Firebase apaga lista vazia: sem o campo, vale
                     // "nenhum sabor fora" (liberou todas no outro
@@ -9960,6 +9982,7 @@
                     state.config = Object.assign({}, state.config, dadosGeral);
                     if (senhaLocal !== undefined) state.config.senha = senhaLocal;
                     if (senhaEmLocal !== undefined) state.config.senhaAdminAtualizadoEm = senhaEmLocal;
+                    if (senhaVersaoLocal !== undefined) state.config.senhaAdminVersao = senhaVersaoLocal;
                     var set = function(id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = (v === undefined || v === null) ? '' : v; };
                     set('configNome', state.config.nome); set('configTel', state.config.telefone);
                     set('configEnd', state.config.endereco); set('configWhatsComanda', state.config.whatsappComanda);
@@ -10147,12 +10170,16 @@
                 if (!primeira && (reg.em || 0) <= (pdvSync.aplicadoEm[area] || 0)) return;
                 var hashNuvem = pdvSyncHash(reg.dados);
                 if (hashNuvem === pdvSyncHash(fotoLocal[area])) { pdvSync.aplicadoEm[area] = reg.em || 0; return; }
-                // Senha do admin: troca local mais nova (carimbo do
-                // próprio dado) nunca é desfeita por nuvem velha.
+                // Senha do admin: nuvem sem a versão do reinício
+                // nunca entra (carimbo gigante/futuro não importa) e
+                // o estado corrigido deste aparelho volta para a
+                // nuvem. Na mesma versão, troca local mais nova
+                // também nunca é desfeita por nuvem velha.
                 if (area === 'segurancaAdmin' && fotoLocal[area] &&
-                    ((fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0) ||
-                     (((reg.dados && reg.dados.atualizadoEm) || 0) <= PDV_SENHA_REINICIO_EM &&
-                      fotoLocal[area].senhaHash !== (reg.dados && reg.dados.senhaHash)))) {
+                    (versaoSenhaAdmin(fotoLocal[area].versao) > versaoSenhaAdmin(reg.dados && reg.dados.versao) ||
+                     (versaoSenhaAdmin(reg.dados && reg.dados.versao) >= PDV_SENHA_REINICIO_VERSAO &&
+                      fotoLocal[area].senhaHash &&
+                      (fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0)))) {
                     pdvSync.fila[area] = true;
                     return;
                 }
@@ -17445,6 +17472,7 @@
             // A senha é guardada só como SHA-256, nunca em texto claro,
             // e o hash sincroniza para os outros celulares.
             state.config.senha = await hashSenhaPDV(newPass);
+            state.config.senhaAdminVersao = Math.max(PDV_SENHA_REINICIO_VERSAO, versaoSenhaAdmin(state.config.senhaAdminVersao));
             state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
             saveData();
             try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
