@@ -4158,10 +4158,12 @@
         <div class="bloqueio-card">
             <div class="bloqueio-logo">🍕</div>
             <h1>PIZZARIA SUPER 10 DELÍCIA</h1>
-            <p>Digite a senha para entrar no PDV</p>
+            <p id="textoBloqueio">Digite a senha para entrar no PDV</p>
             <input type="password" id="senhaBloqueio" placeholder="Senha" autocomplete="off" onkeydown="if(event.key==='Enter') desbloquearPDV()">
-            <button onclick="desbloquearPDV()">Entrar</button>
+            <input type="password" id="senhaBloqueioConfirmar" placeholder="Confirme a senha" autocomplete="off" style="display:none;margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearPDV()">
+            <button id="botaoBloqueio" onclick="desbloquearPDV()">Entrar</button>
             <div id="erroBloqueio" style="display:none;">Senha incorreta. Tente de novo.</div>
+            <div id="sucessoBloqueio" style="display:none;color:#2ECC71;font-size:14px;font-weight:800;margin-top:12px;">Senha criada ✓</div>
             <button onclick="mostrarCampoMotoboy()" style="background:#2E5A88;">🛵 Sou motoboy</button>
             <div id="campoMotoboyBloqueio" style="display:none;">
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
@@ -6840,13 +6842,15 @@
         // TELA DE BLOQUEIO: a senha NUNCA fica em texto claro no código.
         // Aqui vai só o SHA-256 dela. A conferência é por hash
         // (crypto.subtle) e a troca é em Configurações → Segurança.
-        var PDV_SENHA_HASH = 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2'; // Super-10: senha inicial do admin definida pelo Bruno (só o hash)
-        // Carimbo da definição da senha padrão (13/12/2026): estado
-        // local/nuvem anterior a ele (inclusive senha criada ao abrir
-        // versão anterior) é substituído pela senha definida; troca
-        // consciente posterior em Config > Segurança tem carimbo
-        // maior e continua valendo/sincronizando.
-        var PDV_SENHA_PADRAO_EM = 1797156555000;
+        // REINÍCIO da senha do admin (13/12/2026, pedido do Bruno):
+        // não há senha padrão no código. Estado local/nuvem com
+        // carimbo até este reinício (inclusive senha padrão anterior
+        // ou criada ao abrir versão anterior) é apagado e a tela de
+        // bloqueio pede CRIAR a senha no primeiro acesso. A senha
+        // criada (e trocas posteriores em Config > Segurança) tem
+        // carimbo maior que o reinício, sincroniza entre celulares
+        // e nunca é desfeita pelo reinício.
+        var PDV_SENHA_REINICIO_EM = 1797157500000;
 
         let state = {
             comandas: [],
@@ -6875,8 +6879,8 @@
                 nome: 'Pizzaria Super 10 Delícia',
                 telefone: '(61) 9156-9581',
                 endereco: 'Rua Santo André, QD 07 LT 35, Jardim Zuleika, Luziânia - GO',
-                senha: 'e0db48b8afd6bf13bbc4931b68861574a539403cada41ac209d440068e4e6ab2',
-                senhaAdminAtualizadoEm: PDV_SENHA_PADRAO_EM,
+                senha: '',
+                senhaAdminAtualizadoEm: PDV_SENHA_REINICIO_EM,
                 larguraPapel: 32,
                 whatsappComanda: '',
                 super10: {
@@ -7059,7 +7063,7 @@
             try { sincronizarVendasAntigas(); } catch (e) {}
             if (papelAtualPDV() === 'motoboy') {
                 entrarAreaMotoboy();
-            } else if (pdvEstaBloqueado()) {
+            } else if (pdvEstaBloqueado() || senhaAdminPrecisaCriar()) {
                 mostrarTelaBloqueio();
             } else {
                 esconderTelaBloqueio();
@@ -9672,29 +9676,65 @@
         async function conferirSenhaPDV(senhaDigitada) {
             migrarSenhaPDV();
             var salvo = (state.config && state.config.senha) || '';
-            if (!/^[0-9a-f]{64}$/.test(salvo)) salvo = PDV_SENHA_HASH;
+            if (!/^[0-9a-f]{64}$/.test(salvo)) return false; // sem senha criada, nada entra
             return (await hashSenhaPDV(senhaDigitada)) === salvo;
         }
 
-        // Migração da senha do admin: qualquer estado anterior à
-        // definição da senha padrão (sem carimbo, carimbo antigo ou
-        // senha criada ao abrir versão anterior) passa a valer a
-        // senha definida. Só troca consciente posterior (carimbo
-        // maior que o da definição) é preservada.
+        // true quando ainda não existe senha do admin pós-reinício:
+        // a tela de bloqueio pede criar a senha (primeiro acesso).
+        function senhaAdminPrecisaCriar() {
+            migrarSenhaPDV();
+            return !/^[0-9a-f]{64}$/.test((state.config && state.config.senha) || '');
+        }
+
+        // Carimbo novo sempre maior que o reinício e que o atual,
+        // para criação/troca vencer qualquer estado antigo.
+        function proximoCarimboSenhaAdmin() {
+            var atual = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number')
+                ? state.config.senhaAdminAtualizadoEm : 0;
+            return Math.max(Date.now(), PDV_SENHA_REINICIO_EM + 1, atual + 1);
+        }
+
+        // Reinício da senha do admin: qualquer estado até o carimbo
+        // do reinício (sem carimbo, senha padrão anterior ou criada
+        // ao abrir versão anterior) é apagado — fica sem senha e a
+        // tela pede criar no primeiro acesso. Só senha criada/trocada
+        // depois do reinício (carimbo maior + hash válido) é mantida.
         function migrarSenhaPDV() {
             try {
                 if (!state.config) state.config = {};
                 var em = (typeof state.config.senhaAdminAtualizadoEm === 'number' && isFinite(state.config.senhaAdminAtualizadoEm))
                     ? state.config.senhaAdminAtualizadoEm : 0;
                 var hashValido = /^[0-9a-f]{64}$/.test(state.config.senha || '');
-                if (!hashValido || em <= PDV_SENHA_PADRAO_EM) {
-                    if (state.config.senha !== PDV_SENHA_HASH || em !== PDV_SENHA_PADRAO_EM) {
-                        state.config.senha = PDV_SENHA_HASH;
-                        state.config.senhaAdminAtualizadoEm = PDV_SENHA_PADRAO_EM;
+                if (em <= PDV_SENHA_REINICIO_EM || !hashValido) {
+                    if (state.config.senha !== '' || em !== PDV_SENHA_REINICIO_EM) {
+                        state.config.senha = '';
+                        state.config.senhaAdminAtualizadoEm = PDV_SENHA_REINICIO_EM;
+                        // Sem senha criada, ninguém fica "já desbloqueado"
+                        // de sessão anterior: a próxima abertura pede criar.
+                        try { sessionStorage.removeItem(PDV_DESBLOQUEIO_KEY); } catch (e2) {}
                         saveData();
                     }
                 }
             } catch (e) {}
+        }
+
+        // Ajusta a tela de bloqueio: criar senha (primeiro acesso)
+        // ou digitar a senha já criada.
+        function atualizarTelaBloqueioSenha() {
+            var criar = false;
+            try { criar = senhaAdminPrecisaCriar(); } catch (e) {}
+            var texto = document.getElementById('textoBloqueio');
+            var input = document.getElementById('senhaBloqueio');
+            var confirmar = document.getElementById('senhaBloqueioConfirmar');
+            var botao = document.getElementById('botaoBloqueio');
+            if (texto) texto.textContent = criar
+                ? 'Primeiro acesso: crie a senha do admin'
+                : 'Digite a senha para entrar no PDV';
+            if (input) input.placeholder = criar ? 'Crie a senha (mínimo 4 caracteres)' : 'Senha';
+            if (confirmar) confirmar.style.display = criar ? 'block' : 'none';
+            if (botao) botao.textContent = criar ? 'Criar senha e entrar' : 'Entrar';
+            return criar;
         }
 
         function pdvEstaBloqueado() {
@@ -9703,6 +9743,7 @@
         }
 
         function mostrarTelaBloqueio() {
+            try { atualizarTelaBloqueioSenha(); } catch (e) {}
             var t = document.getElementById('telaBloqueio');
             if (t) t.style.display = 'flex';
             var input = document.getElementById('senhaBloqueio');
@@ -9724,6 +9765,37 @@
             };
             if (!window.crypto || !crypto.subtle) {
                 mostrarErro('Não foi possível verificar a senha neste navegador. Abra o PDV pelo link https.');
+                return;
+            }
+            if (senhaAdminPrecisaCriar()) {
+                var confirmar = document.getElementById('senhaBloqueioConfirmar');
+                var confirmacao = confirmar ? confirmar.value : '';
+                if (!senha || senha.length < 4) { mostrarErro('Crie uma senha com pelo menos 4 caracteres.'); return; }
+                if (senha !== confirmacao) {
+                    mostrarErro('A confirmação não confere com a senha. Tente de novo.');
+                    if (confirmar) confirmar.value = '';
+                    return;
+                }
+                var novoHash = '';
+                try { novoHash = await hashSenhaPDV(senha); } catch (e) { novoHash = ''; }
+                if (!novoHash) { mostrarErro('Não foi possível criar a senha neste navegador. Abra o PDV pelo link https.'); return; }
+                state.config.senha = novoHash;
+                state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
+                saveData();
+                try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
+                if (input) input.value = '';
+                if (confirmar) confirmar.value = '';
+                if (erro) erro.style.display = 'none';
+                var sucesso = document.getElementById('sucessoBloqueio');
+                if (sucesso) { sucesso.textContent = 'Senha criada ✓'; sucesso.style.display = 'block'; }
+                try { showToast('Senha criada ✓'); } catch (e) {}
+                try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
+                setTimeout(function() {
+                    if (sucesso) sucesso.style.display = 'none';
+                    try { atualizarTelaBloqueioSenha(); } catch (e) {}
+                    esconderTelaBloqueio();
+                    iniciarFirebasePDV();
+                }, 900);
                 return;
             }
             if (!senha) { mostrarErro('Digite a senha.'); return; }
@@ -9827,8 +9899,8 @@
             try { custos = { fixos: custosState.fixos, diasAbertos: custosState.diasAbertos, ingredientes: custosState.ingredientes, fichas: custosState.fichas }; } catch (e) {}
             return {
                 segurancaAdmin: {
-                    senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : PDV_SENHA_HASH),
-                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : PDV_SENHA_PADRAO_EM
+                    senhaHash: (/^[0-9a-f]{64}$/.test((state.config || {}).senha || '') ? state.config.senha : ''),
+                    atualizadoEm: (typeof (state.config || {}).senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : PDV_SENHA_REINICIO_EM
                 },
                 geral: config,
                 cardapio: pdvSyncClone(state.CARDAPIO || []),
@@ -9867,17 +9939,15 @@
                     // aparelho velho não desfaz a troca).
                     var emRemoto = (typeof dados.atualizadoEm === 'number') ? dados.atualizadoEm : 0;
                     var emLocal = (state.config && typeof state.config.senhaAdminAtualizadoEm === 'number') ? state.config.senhaAdminAtualizadoEm : 0;
-                    // Nuvem anterior à definição da senha padrão não
-                    // entra: vale a definida (ou troca posterior local).
-                    if (emRemoto <= PDV_SENHA_PADRAO_EM) {
-                        if (emLocal <= PDV_SENHA_PADRAO_EM) {
-                            state.config.senha = PDV_SENHA_HASH;
-                            state.config.senhaAdminAtualizadoEm = PDV_SENHA_PADRAO_EM;
-                        }
-                    } else if (/^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
+                    // Nuvem até o reinício não entra: senha antiga
+                    // nunca ressuscita. Só senha criada/trocada depois
+                    // do reinício, igual ou mais nova que a local, entra
+                    // (outro celular criou: aqui passa a pedir essa).
+                    if (emRemoto > PDV_SENHA_REINICIO_EM && /^[0-9a-f]{64}$/.test(dados.senhaHash || '') && emRemoto >= emLocal) {
                         if (!state.config) state.config = {};
                         state.config.senha = dados.senhaHash;
                         state.config.senhaAdminAtualizadoEm = emRemoto;
+                        try { atualizarTelaBloqueioSenha(); } catch (e) {}
                     }
                 } else if (area === 'geral') {
                     var senhaLocal = state.config ? state.config.senha : undefined;
@@ -10081,7 +10151,7 @@
                 // próprio dado) nunca é desfeita por nuvem velha.
                 if (area === 'segurancaAdmin' && fotoLocal[area] &&
                     ((fotoLocal[area].atualizadoEm || 0) > ((reg.dados && reg.dados.atualizadoEm) || 0) ||
-                     (((reg.dados && reg.dados.atualizadoEm) || 0) <= PDV_SENHA_PADRAO_EM &&
+                     (((reg.dados && reg.dados.atualizadoEm) || 0) <= PDV_SENHA_REINICIO_EM &&
                       fotoLocal[area].senhaHash !== (reg.dados && reg.dados.senhaHash)))) {
                     pdvSync.fila[area] = true;
                     return;
@@ -17375,7 +17445,7 @@
             // A senha é guardada só como SHA-256, nunca em texto claro,
             // e o hash sincroniza para os outros celulares.
             state.config.senha = await hashSenhaPDV(newPass);
-            state.config.senhaAdminAtualizadoEm = Math.max(Date.now(), PDV_SENHA_PADRAO_EM + 1);
+            state.config.senhaAdminAtualizadoEm = proximoCarimboSenhaAdmin();
             saveData();
             try { if (typeof pdvSyncVigiar === 'function') pdvSyncVigiar(); } catch (e) {}
 
