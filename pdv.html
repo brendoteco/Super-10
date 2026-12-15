@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-15d-atacadoes -->
+<!-- PDV-VERSAO: 2026-12-15e-fechamento-zera -->
 <html lang="pt-BR">
 <head>
 <script>/*GUARDIAO-V2-SILENCIOSO sistema=super10-pdv*/
@@ -71,8 +71,9 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Super%2010%20PDV%22%2C%20%22short_name%22%3A%20%22Super10%20PDV%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230a0a0a%22%2C%20%22theme_color%22%3A%20%22%230a0a0a%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAACQFBMVEX/4Jb/2pL/1ZH/0pD/0o3/0I7/0Iz90I//zo3/zov/zYr/zIz/zIr%2BzIr/zIn/y4r/y4n/y4j9y4n/yoj/yof/yYj%2ByYj7yoj8yIf%2BxoL5xYL9wjX8wir9vG3%2BuEH6t2z0uGb7vTD4tjj3sz34sFP2sT72sD71sD71sT3ysEP4rV/1rz/1rz3zrj7vrETyqUfgqR/SqXT1pV71m2X8oST%2BlQb7kBz%2BkQD9jgf/jgD%2BjgD5jBr/jAD8jADxgU70fiHwcjftbzLtbjHucS/tbjDtbTTubTDtbTDtbS7jpDHVoR7flDnElzmzkWW/kRy7jCjdgibUdyHSbybMbiOzfiCWdCrtazXtbC/tay3pay7LbCLsaDDsZynpYjfpVDflQjLJaiDHZx6aYxd/YClvWS9iUCxkTBRfRRpKQC4/OjM6Ojo6OjmaNic9Ny05OTk5OTg5NjQ4OTg4ODg4ODc4NjQ3Nzc3NzY3NTQ2NjY2NjU2NTU1NTU2NjM1NDI0NDQ0NDIzMzMzMzEzMjEyMjIyMjAxMjHhKS7eHCvcDyfaByTGCCA2LRwxMTExMTAxLCMwMTAwMDAwMC8wLCUvLzAvLy8vLSouLi4uLi0uLS0tLS4tLS0tLSwtJxosLCwrKywrKysoIxkhGg0aGhogGQ0ZGRkcFgwYGBgXFxcWFhYVFRUUFBQWEgwTExMSEhIREREQEBASDwsPDw8ODg4QDQsNDQ0OCwYMDAwLCwsNCgYKCgoJCQkICAgHCAcHBwcGBgYFBQWxJXlAAAAU30lEQVR42u2b%2B1saWZrHuWpJSkURhHpa6QQNdsTuBDSoD9aC2GMi0cYLA%2B0FBFQgjknWLP04Yyedji7ok/Su6UnMbCbZtDubvbkXd92d2els7/5r%2B56qAqqgQO52Pw/vD0pFOPX9nPd2ziki%2BJufuAn%2B9iduNYAaQA2gBnDOAH9XIbudbhW6j6AK0iuKIaii%2BIpACKqtvtwMgnNQX1YGwfmoLx%2BD4PzklwdB8Pel2u3SrNTbC85XfukIgvOWXyqC4EegvyQCwTnIX1%2B/fTuyEdnYiNxeLxlBUFX9d9YjkfCKy3VT163T6bo7Ha5wpEQCQdXkb1LaOzs7Qbq%2BjzY9MKyul4QgqI7%2BaCQcvIXEM8J7enQ9ejB43RksiUDwD8XYnXxtHf3YCodXHJ2d3ZR0ynQXP/jgYi/10tDXuXKXeXcxUgQVlL%2B%2BTqlfXYG51yfFM/o/uKijL/q6b4XvFI8gqJh%2BpH4zQqnvZqtn9Cc8AASdwc3kp6oAkJ/62/Dj3urKXIZ6MFr/pRSAK0LHWjEEgkroR7GzGV51fdzZmaFer7/E1a/v00EMrRfrA0El9N%2B5s70a/IxXvV7fc5GrH9K4b5UFcKeiAHnIh3zcWgk6qIqp57GeSxcvXtSl9EMW3%2BQAFEYg%2BMdCbPNsW9/cXHXpUeTr9b18APreSwn5BoOByoHPwpt32WMUIklQXv33Nzcj0LGoye/V6Xpppb36Hg4Brd3Q3a3rhl%2BZAJsVAshn%2Breg8Oj6kqFyCU1xrw5ecJwA4nUoxj7uQ786Xfc2/3SzSAJBGfXDLG64%2Bjrp0O%2Bli00PeoX6LivqDQadrs/hcDqd006nAxYTK9GMsc4DYH0zuvIZM/3JdgvBw/TdJADMfp/DObvs9y8vw48Zx81VlDkVBzgr%2Btc3w8nppwkuXYJ07eml%2BhYqmyjuoWaC/Onl5flZxvzOYIRnvLIDnBk%2BUap0snMVGfxCAJcMaO2sQ9bpcM4vg3CYfMqW58OZDsifQPBP%2BVk0p22tR3dduk7ewt8L2XwJCg789eZNB4T%2BrB9m3%2B93GsGuGElHIBL9gm/Q/ISVBeB%2BNAprNh1v3zIYenWdvaDcOT09M4NCBuTP%2B50fEs1ikUgkVre4Hkc3Kw6QU/969BlEv6GPV/7lTsjY6RnQDCm7PD%2BPYt8/YyTEUlmrqkXV2i6YvMcPEC0jQM7wiUZXYcnML1/X87FzGsKdlbQQPQ4tJm2V45SpxZNh5MJiCUoGuB/dCd6ElQO/fIdzZp4RP79Mp%2B28Q6vBVCqFvJkCUDUSK9G7FQbIqR9lr4GpOhz93T0OmHxK/Tz4YMbhMBmN2o4OjVgsFonFGC6nnKAWZAWIlgkgh/670TDdu3qh6sOCQWdIyNd333TSkw8/Z0xXCEKtVuA4Jha1GUnSSpJGok4mZwA2o0UTlAZwF4U/Ch96l4gKfqKL9TlBOaTsvH/6kw5CKZNKMUwmwzGCtNrcHo9n3GYlOxqaKYCtaAkA/3ymbWW1L7ZWHZ19Bj3TbanFDyW/W%2B%2BYZ%2BRDxLeBdDpjmzGj1e1xj4%2BPjd9we25YTS0X8HaBayf7Lc5UVwrAfUo/WnimACgPdPc5kfx5kE%2B04An1YJjJ5hlPmdtjFMvbhZM7MBWVAzhbP7Vyu/gBWj3TRyU3Z5D6%2BWUH0XjhQlI9Lq8zjbtZ%2BsdHPVatWC2ajGxFi3ZB8QD3t8IOvuoP4UPN/vLMlSY8NflIv9HG0T8%2Bblsk1e2Sa%2BHsHigdINvAv9wK3%2BLV30fpX551KGVynG3yFquHq59ygbS9fSWHB7YqBPDFVmSOX7%2BTnn6tWIVz9TeYPk1zAHKBUURAGbpfMYCs4%2B4Ec%2Bl3EJiCqx9XSLwLY5kApBrV0Vx2BsC/5LbtbLbS2XeZZ/lA6Z93KBtxPB%2BAUQ9JtAtWHm7nsNwCiwP45fYq7%2Bqtm45/h7g1Qz%2BuEvm8WQBcT7d/VSGAbPojt6jlm4GrX0fXH0d6%2BNMAwrhvfIwHoFU4%2BQCGLJKgKIDtR0wCwAKIddjQ3UfHP69%2BAIjFMwFuWLV14snI9lZ1AZgA6rnIOuQ06HunZ5F%2BJa9%2BCCHv/kImwM%2B1ksZr4UoBZBnx3i19X%2BLoJwFg6O52UvWTkOH8ABLvvi8NwG31kY0yqKM5AbbLDpCooCkAQzfsHFEAzWob5FkB9uILdo5%2B%2B8/jpEAFdXQ7Wk2ACHP60JM4caPkT8Paf34ZVmf8%2BnG5zLS3H%2BMEkX0h7tNKmhHAdtEA/5rDHvJbwgEUAJp%2BtG/3L8/C9usTTCVXgPFRQCPYBwK7mzH7mDe%2BbxIqcQihRw9zWg6NRQAkHIAOPcEBfbB1pOTP%2B2eMDTJMjAyT8yDIiRgQeK12ZNZPF3zxfa%2B6sRlvF7oOqgiQzAB9r17X02vQQfD7kfxZh1YoIggtMo1EpsgEkJhi%2B3txn8/r9YHF9vZ9WhGULFhQ360iwL2bsAfTG3qYk35Y/aCNr3/eYZSJtGi7a7PBbtGoESszCJRCI0TR/n48vod%2BIf1KqFntksnIw%2B0KAPAPttHZ95Hh8ke9dBfu7Xb6ofb4ncYmEWGyLi56PCi%2BFz1kh1jB0ws0JAQ%2BZTEvSVD60cnK6sNfFemCwgFWPjL0D1zvN3xkoMqnYxbmH1af4kaCXPTYbKOU2cYXrVqeRFDWCTUmEwlmMhHCOsZJUIYe/rJaAF/e6h%2BwgA30A4FB9/EMpK/f0SJVN5CL46PsVY7NKM2sRnJVnUgoABOK6lQJFyGA7WIB/i278Q71Z4ZByxCYZRAIenucqHo6GjGl9EraftHmGTVK%2BWqRUkWZMvU3BJDbsossGODhAKUfCAYMvbqbs8to/qH6Ezz7RSBowfMwtTC4WzWAjeHhIYbg%2BmWD0z9L7R4VIpPHzbfdSltYyKHNZWZGuzB4UAGALEXInASw9H88DQ4w1rfKZZkOALthNbFLkVyBY5hYimHytNxoF51VRx%2BWD%2BBeEgCCCDJg2UmIFS2QATwAaMueApDjYo32ismo1arFOIfg7EZQRoAvR4aSAGYncoC0FVeITWNuHgAvKUxuDhQY9AmrddwGP0hCym4Sjer61TPqaPkAHgQSLrCYB6fnl51aWH8CwDgPgN0Hi%2BWE/gZ0LIraHPzwWK9wGrVaUDzAv2e1R/wWMid9MDINDkAbeJWIXBzNBLCmAJqbSBsrzaFJSBQcgEe5LavKwgE2UgDD036Hpk6O9rvkkj0HgBzXkG6Oi26Mm1jpUVWArwJJAvPgyCf1TdSGfSmWeejjtsaWBGo6fkzuG9w/oihSpOroykHVANgugELUIW6hQmjPN5aZA3EaQI5p%2BY9F5axGUD2AnTU2Qb8Ga8IVdab4XkYQ2b37dAihFMk801okk2nQLp2MPPqqWgCPNvwZBCqhdz9txw41aH/PJEwAjI7ncEGVAR5tjKQTyHHYLsZYBGN2t28PdowX5OjBAERQTgAqix9WD2AnBPpTa6J%2BjRRXick4ENjsY5TZbAuw//XR/QoBLFYM4D%2By2k4OC4%2BMmM1DIyMIwmzp78BkUEn39uPeBcZgww766xT0kwGtd9F2FsBOTsuqsjiAr3ZeBEC92WymCaAWXVBKlvbQdjeGDOTvLakbFMyJEOHz2nMDCKsLsLO7s/M2FJieppMBEdSjKIrRm3VqywvLoOakPJ8vF4BcDo3geVUBdh4/oH6tMemMfCBTiUxeH5p%2B8MISIVKzGq03vURRAB0UgByXitulrgfVBQCExw8efHmQIvgQMrlOKCAIE%2BzXNcImFfswwrSX4QLoA%2B1oVa3AZITWaHJEdr4uM8BZBGBff/U0QTA03IXhCpVaJquTSC40q9kLfnkTFFmvfSx9v4aahFyqMVoXFxet4aIcUCLAzp9/dcAiqIeWBptG2K/L0ze9JFQom/0G62B6YUkLRVZRR5/GfF40wH9mt6d52F9%2BzSZou9DEu2tvVqmhLfsAYYw61x2z2xdiJCxHYf7JRRv0iM%2Btv9jNcZvsIksFAILnSQLL5TZMnuXhgAkaW9znXaBOdhe8vj2fuqkZb5KZ6A7x%2Bc8CD84HgCIwJwgMGoz/IEUlNPnQqWiMOtqFcutFT8IV4itWN9Wj3T%2Bbj5wTwNODXRZBv6ael0CmFmpJ%2BlR0D/U7UilWyvDmRjLRoiEJyg5QCEEyivo7xG28BEqJyLTki4PFfKQJbwD9CmlqlQcAB0XoLwvA04Onz0NJgusdIl4CXKEUirQmZIRQ2IxyRSEyJhd5n1tDz88NAFmKYKCrvimtGNGPneQqhUQIJpKo6FWGUmhKLvJylqEqAHz9NDSdIBjsapOzCRRy6rmTFAMK6lhXkcxs0mdNdobPN4oC%2BH0uO8jfvjkIJwmG%2BnG8JTX74oaOK0aTUUuIpNxnHioB6bO7ky7YyDZ2LollAzjYPQgnzissaJfWljiQa79CWq22UZvVSmq5T20AIGb90QCADzYCA9QWBxFAMUJfl1NJCdJGHci5PZ5Fq4lzWg3NIea1L6SyuOwAhRHsHrxYMzM7TaYYKcQdsNQZpUrN6Oiox0OyCRQSbSy%2BwDwYyQ7w%2B2oBgA%2BgnCYIBrrELQppB8nIZw7k3CTWzHYBST36pgDsv/jmvAHAfh0eGU4Uo8ttCjGZtg%2B4MarlPLwnfPsxr41apbpvbJQfoHCCVDGClZHIFEvfyLhJ9oMzJQQRLJCWqNOMLFmcW6DgD7nteeG2kTw8tVwi99PPTN02DafF1Wlhob2HFnk%2B32Pe8XILrADA85eJs0eL%2BU/i6d8Rctu0nO%2BTymQatNLeQ1YJgKIIfpNIZYt5MZ7mA7fNmLZnaMBbtaQvvre/t1G4/soAQBhNm%2BlNGiKIs499MwFwWUMD9GulWhquBECxBH7z0HAiivZYG3oeADqSZK2ilcOC9VcM4PmbAN3TgACdkrrtWXKA9axS6npWCYBiCX4NC2zkBIvF7KO%2BqTXGV4Xo2W%2BgvrRSN/m4YP1/EPzxTCsS4Nnz8PQwKkcWy8gSJIJ3bCyzD6D/FIHhKhUuxXC8VfRlxihnqssDoHiCbwOwyxkeGrR0oErpQ05wj13hRFCdXKM1mkgjocbw1vp7BeuvJADYK9grD40MWXolhBfq6dKC3UNyNmsXqGM5WKeOk4S0VbJRGYDiCb55HvKbzSOWTiUuMfn29mM%2BK8H%2BPykNBLnoRl%2BSstk8VqJREilYf34AxRPsojAaGOnXXFDV1UG38mkx1nkdxhzL0V8vIgnxasH6Kw0AifB8bdrcT2BNCpWozqTgbAdExgXbaOqwVysJHlYIoASCw11Y3V1HTzKh2EiaW1Ip0FynIVlPnkbHyabJgvXnC1ACAYTRXwU%2BpL6S34zJ6zGWA0ycB0%2BjVtW13UL1/1HwfX52WIK9fHo4KaT%2BT0fH5a5UG1MITZzNwqhbIzxgfSw/YfkClETw7NlkewMUnfp%2Bi8WANbHOez/lPLLR1O8Wqj9/gFIInh2uENJmvFkzMjI42MZ7JkF9uUUjfVyo/gIAvi8FIHwNJYFmALpaV%2BIhCDqTiNlHk9/CGSPVKYDvf1QALw/fXhO1w2IN9YQ%2BOoaa5E1tdeS%2Bzz5G%2BcDthkagkkYqCVACwcGba0I1IYr8dSgw0EkDYFhLvQh29D76mQ0YNLmG1UL1FwRQPMHuYVAikkpgfr9d%2B0wKwdSEabr6u5QiWOTFfF5kvjgJO7PVQvV/L3hfiL0q0n7z8o3r2uTK4auXr16Fxe2oIHUMWIb6O0RaH72hR99MwBobVqm3FyKpMICiCV6%2BehmJvEEvXm6IEIC4wzJosVzvEhIm0uvzLpGmtgacAXhfQYASCBIWoQG0I4PUN8g7hDKC0ChFQqyZAXhfUYDiCQ4P2QCiDsvACOwULAMGjUjcIJMrmnEa4H2FAYomSHpA0g7bX8IV9g%2Bg7xtZhq/3d0ixFvRABAG8rzhAqQQbolb01GDl1UaIQYBA6sLETS3y1tbw%2ByoAlEjwgGhtpACAJTSdQLh%2BmRBjF0THhQP8UIy9KcF%2BG5S2t4uuvXjzW7hACEPDKBeGB/s/6XL9T8FSigMoiWCDwOpEk2%2BfURdvX4QDI%2Bbh4WGLxTJifv1DtQBKI5icXH2RunzxF7Dzp77J7P/v6gGUhpBmb198G1oLBEL/9UM1AcpJ8OZN0SpKACgjQgkaSgL44fz1lwhQFoTSBAj%2Bt1R7W5qVevvSAUpCKP3m5QAoGqEcty4PQDEMZbpv2QAKYyjfTcsJkC9DWe9YZoAzIcp%2BN8H/VcgypFfoPhUDqJYJrv7ErQZQA6gB1ABqADWAGkANoAbAsbnQ0fHx0evQGryeOj09Rb%2BvBuBFgL4GOz4KzV29mrwEO0lenbx7vTbFHm8iEHoH/z6XuFx7ffzuSXCC9Q7uqFP0KEdPmGGewBXz7jX4y9RZAMGTNE08AMiCWQCoqznWgE/of2P%2BaeqIvnw9kQHAjMq6Ck2kbo0MPvv6LA9Mgf61qYmp4O%2ByAcD13He0ouSfkzrWYMJPuLcJhQKBFADgPJmYQj%2Bvpn0wMSozzFzoFL0VXHacePMcM285AYKnp%2B9oV4eyA1x1oenhB6CnfIIzqCsJEKCDYI4VU%2BmjJgcNMi%2BA5GSKiaCTqbMA1hIAnKHTASZOqVnhBwjlAIC/HaHfJ3wfpEdNDQoeOZ5gTfw7jt%2ByACClobmSAJ4wIvkAjhgNR2wt2QBQzrpSb3alkiFXDhxTBYEpAXmEEG1r3BwIZgM4YYRzILOEEHXTYKr4hGiHnFWFAokqlCMHplhJzAWg7Ch9npIAjOcogHfpAFPsJE58LDFwkErmUD59YGrtu6SoHGWU0ya41TA7QNIDr9M9cJp5z6QH0LtfU1euPDvxRABVktd5NbL0HEAlMv1GeeQAt5Fxc4CqR1MhTnk5cylBT9EEE0oJfK5i/iRGWXSUowr9LmsVSr/6LhH0VHPifCRHFQqkGg49xhFzY5RH%2BQBQExcopg%2BkXQVT/8zt5mc0steBqYmJIMNLDTJFVZbQ1TwBpk7SO74rr07MbejJTpzgzijOWTsxY/SHQ4lLavHCA8AY2z0hThaEuHmfZS20xjdoKPGmiePTU94I4ukDgdCTo%2BOToyeJIHCF6MuJq3kDzJ2yJ5gLkG01mgZwcpxcjaYGmaptaGoANYAaQA2gBlADqAHUAGoAPyr7f%2BLF9bnKdlxtAAAAAElFTkSuQmCC%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22any%22%7D%5D%7D">
 <!-- /ICONE-ATALHO -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fonte/ícones sem travar a abertura: a tela abre com a fonte do aparelho e troca quando baixar -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <style>
         :root {
             --primary: #FF6B35;
@@ -4191,8 +4192,56 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
         })();
         </script>
     <!-- Firebase — impressão automática no PDV (SDK compatível) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- Firebase sem travar a abertura: a tela abre do aparelho
+         (localStorage) e o SDK baixa em paralelo; quando chega,
+         liga os ouvintes. Sem rede, tenta de novo sozinho. -->
+    <script>
+    (function() {
+        var urls = [
+            'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+            'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'
+        ];
+        var tentativas = 0, carregando = false;
+        window.__pdvFirebaseCarregando = true;
+        function pronto() {
+            // SDK chegou antes da tela montar (cache): espera o
+            // DOMContentLoaded montar do aparelho primeiro; o
+            // próprio início já chama iniciarFirebasePDV, e aqui
+            // é só garantia idempotente depois dele.
+            if (!window.__pdvPronto) {
+                document.addEventListener('DOMContentLoaded', function() { setTimeout(pronto, 0); });
+                return;
+            }
+            carregando = false;
+            window.__pdvFirebaseCarregando = false;
+            try { if (typeof iniciarFirebasePDV === 'function') iniciarFirebasePDV(); } catch (e) {}
+            try { if (typeof sincronizarVendasAntigas === 'function') sincronizarVendasAntigas(); } catch (e) {}
+        }
+        function carregarUm(src, ok, erro) {
+            var s = document.createElement('script');
+            s.src = src; s.async = true;
+            s.onload = ok;
+            s.onerror = function() { try { s.remove(); } catch (e) {} erro(); };
+            document.head.appendChild(s);
+        }
+        function tentar() {
+            if (carregando) return;
+            if (window.firebase && firebase.database) { pronto(); return; }
+            carregando = true;
+            (function passo() {
+                if (window.firebase && firebase.database) { pronto(); return; }
+                carregarUm(window.firebase ? urls[1] : urls[0], passo, function() {
+                    carregando = false;
+                    tentativas++;
+                    var espera = [5000, 15000, 30000, 60000][Math.min(tentativas - 1, 3)];
+                    setTimeout(tentar, espera);
+                });
+            })();
+        }
+        try { window.addEventListener('online', tentar); } catch (e) {}
+        tentar();
+    })();
+    </script>
     <style>
         /* TELA DE BLOQUEIO do PDV */
         #telaBloqueio { position: fixed; inset: 0; z-index: 99999; background: #141414; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -4236,7 +4285,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12d — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12e — senha de acesso</div>
         </div>
     </div>
 
@@ -4250,7 +4299,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-15d-atacadoes';
+        var VERSAO_ATUAL = '2026-12-15e-fechamento-zera';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4272,7 +4321,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 15/12d — senha de acesso';
+            if (linha) linha.textContent = 'Versão 15/12e — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -4848,6 +4897,8 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 </button>
             </div>
             
+            <div id="avisoFechamentoCaixa" style="display:none;background:var(--surface-light);border:1px solid var(--border, #444);border-radius:12px;padding:12px;margin-bottom:15px;font-size:13px;line-height:1.5;"></div>
+
             <!-- Resumo Geral -->
             <div class="stats-grid">
                 <div class="stat-box primary">
@@ -7278,6 +7329,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             } else {
                 esconderTelaBloqueio();
             }
+            window.__pdvPronto = true;
         });
 
         // Ordena o cardápio na mesma sequência do cardápio impresso (num).
@@ -10047,7 +10099,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 // não depende de Firebase, saveData nem do state.
                 try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
             }
-            if (!ok) { mostrarErro('Senha incorreta (versão 15/12d). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 15/12e). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -10057,7 +10109,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             try { iniciarFirebasePDV(); } catch (e) {}
             } catch (e) {
                 try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
-                mostrarErro('Algo falhou ao entrar (versão 15/12d). Feche e abra o PDV e tente de novo.');
+                mostrarErro('Algo falhou ao entrar (versão 15/12e). Feche e abra o PDV e tente de novo.');
             }
         }
 
@@ -10535,7 +10587,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             atualizarBadgeFirebase('conectando');
             atualizarAlertaImpressoraFirebase();
             var db = firebaseAppPDV();
-            if (!db) { atualizarBadgeFirebase('erro'); return; }
+            if (!db) { atualizarBadgeFirebase(window.__pdvFirebaseCarregando ? 'conectando' : 'erro'); return; }
             try {
                 firebasePedidosRef = db.ref('super10/pedidos');
                 var aoReceber = function(snapshot) {
@@ -11242,7 +11294,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 }
                 return '<div style="background:#262626;border-radius:14px;padding:16px;margin:0 0 14px;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                        '<span style="font-size:20px;font-weight:800;color:#fff;">#' + String(c.numero || '?').padStart(3, '0') + '</span>' +
+                        '<span style="font-size:20px;font-weight:800;color:#fff;">#' + String(c.numero || '?').padStart(3, '0') + (c.antesFechamento ? ' (antes do fechamento)' : '') + '</span>' +
                         htmlCronometroComanda(c) + seloStatus +
                     '</div>' +
                     '<div style="font-size:19px;font-weight:700;color:#fff;margin-top:12px;line-height:1.35;">📍 ' +
@@ -15008,7 +15060,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             list.innerHTML = [...state.comandas].reverse().map(c => `
                 <div class="comanda-item ${c.printed ? 'printed' : ''}" data-id="${c.id}">
                     <div class="comanda-header">
-                        <span class="comanda-number">#${String(c.numero).padStart(3, '0')}</span>${c.origem === 'super10' ? ' <span style="font-size:10px;background:#25D366;color:#fff;border-radius:10px;padding:2px 8px;font-weight:700;">🌐 Site</span>' : ''}
+                        <span class="comanda-number">#${String(c.numero).padStart(3, '0')}</span>${c.antesFechamento ? ' <span style="font-size:10px;background:#B9770E;color:#fff;border-radius:10px;padding:2px 8px;font-weight:700;">antes do fechamento</span>' : ''}${c.origem === 'super10' ? ' <span style="font-size:10px;background:#25D366;color:#fff;border-radius:10px;padding:2px 8px;font-weight:700;">🌐 Site</span>' : ''}
                         <span><span class="comanda-time">${new Date(c.timestamp).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</span>${htmlCronometroComanda(c)}</span>
                     </div>
                     <div class="comanda-content">${escapeHtml(c.conteudo)}</div>
@@ -15075,7 +15127,15 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
         }
 
         function getNextComandaNumber() {
-            const maxNum = state.comandas.reduce((max, c) => Math.max(max, c.numero || 0), 0);
+            // Depois do fechamento de hoje, a numeração recomeça
+            // da #001; comanda antiga ainda aberta (entrega
+            // pendente) mantém o número dela, marcada.
+            const fechamento = ultimoFechamentoHojePDV();
+            const desde = fechamento ? tempoRelatorioCaixaPDV(fechamento) : 0;
+            const maxNum = (state.comandas || []).reduce((max, c) => {
+                if (desde && new Date(c.timestamp).getTime() <= desde) return max;
+                return Math.max(max, Number(c.numero) || 0);
+            }, 0);
             return maxNum + 1;
         }
 
@@ -15895,6 +15955,10 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                     relatoriosCaixaNuvem = (snap && snap.val()) || {};
                     sincronizarRelatoriosCaixaComNuvemPDV();
                     renderSavedReports();
+                    // Fechamento feito no outro celular: o período
+                    // atual zera aqui também, sem recarregar.
+                    try { updateStats(); } catch (e) {}
+                    try { atualizarDashCustos(); } catch (e) {}
                 }, function() {
                     if (relatoriosCaixaNuvem === null) relatoriosCaixaNuvem = {};
                 });
@@ -15905,6 +15969,79 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 } catch (e) {}
             } catch (e) {}
         }
+
+        // ==========================================
+        // FECHAMENTO QUE ZERA O PERÍODO ATUAL
+        // Fechar o caixa grava o relatório do período (desde o
+        // último fechamento de hoje, ou do início do dia) e o
+        // período novo recomeça zerado: Relatórios > Hoje,
+        // Dashboard de Custos > Hoje e Financeiro mostram só
+        // o que vender DEPOIS do fechamento, e a próxima
+        // comanda volta a ser a #001. O dia inteiro continua
+        // consultável em Semana/Mês/Personalizado, no
+        // histórico por data e nos relatórios salvos. A âncora
+        // é o próprio relatório salvo (aparelho + nuvem), então
+        // o outro celular zera junto quando o relatório chega.
+        // Fechar de novo sem venda nova não duplica relatório.
+        // Entrega ainda não entregue NÃO sai da lista no
+        // fechamento: fica aberta, marcada "antes do
+        // fechamento", e o motoboy continua vendo/entregando.
+        // ==========================================
+        function inicioDiaPDV(agora) {
+            var d = new Date(agora || Date.now());
+            d.setHours(0, 0, 0, 0);
+            return d.getTime();
+        }
+        function relatoriosCaixaMescladosPDV() {
+            return mesclarRelatoriosCaixaPDV(
+                carregarRelatoriosLocaisPDV(), relatoriosCaixaNuvem || {},
+                carregarMapaRelatoriosCaixaPDV(RELATORIOS_CAIXA_EXCLUIDOS_KEY));
+        }
+        function ehFechamentoCaixaPDV(r) {
+            if (!r || typeof r !== 'object') return false;
+            if (r.fechamento === true) return true;
+            if (r.fechamento === false) return false;
+            // Relatório antigo (antes desta versão): o fechamento
+            // do dia tinha período de 1 dia começando à meia-noite.
+            var ini = new Date(r.period && r.period.start).getTime();
+            var fim = new Date(r.period && r.period.end).getTime();
+            if (!isFinite(ini) || !isFinite(fim)) return false;
+            return ini === inicioDiaPDV(ini) &&
+                (fim - ini) >= 23 * 3600 * 1000 && (fim - ini) <= 25 * 3600 * 1000;
+        }
+        function ultimoFechamentoHojePDV(agora) {
+            var agoraMs = agora ? new Date(agora).getTime() : Date.now();
+            var ini = inicioDiaPDV(agoraMs);
+            var lista = relatoriosCaixaMescladosPDV().filter(function(r) {
+                var t = tempoRelatorioCaixaPDV(r);
+                return ehFechamentoCaixaPDV(r) && t >= ini && t <= agoraMs;
+            });
+            return lista.length ? lista[0] : null;
+        }
+        function inicioPeriodoAtualPDV() {
+            var u = ultimoFechamentoHojePDV();
+            return u ? tempoRelatorioCaixaPDV(u) + 1 : inicioDiaPDV();
+        }
+        function comandaPendenteEntregaPDV(c) {
+            return !!(c && typeof comandaEhEntregaPDV === 'function' &&
+                comandaEhEntregaPDV(c) &&
+                (c.motoboyStatus || 'aguardando') !== 'entregue');
+        }
+        // Aviso na aba Relatórios quando o caixa já foi fechado
+        // hoje: os valores de "Hoje" são do período novo.
+        function atualizarAvisoFechamentoCaixaPDV() {
+            var el = document.getElementById('avisoFechamentoCaixa');
+            if (!el) return;
+            var u = (state.reportPeriod === 'day') ? ultimoFechamentoHojePDV() : null;
+            if (!u) { el.style.display = 'none'; el.innerHTML = ''; return; }
+            var hora = new Date(tempoRelatorioCaixaPDV(u))
+                .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            el.innerHTML = '💰 <b>Caixa fechado às ' + hora + '.</b> Os valores abaixo são só do ' +
+                'período novo, depois do fechamento. O dia inteiro está em <b>Semana</b> e nos ' +
+                'relatórios salvos aqui embaixo.';
+            el.style.display = 'block';
+        }
+
         function mostrarMaisRelatoriosCaixaPDV() {
             relatoriosCaixaLimite += 10;
             renderSavedReports();
@@ -17314,7 +17451,8 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             
             r += '\x1B\x61\x00'; // Esquerda
             r += '\x1B\x45\x01'; // Negrito
-            r += `PEDIDO #${String(comanda.numero).padStart(3, '0')}`;
+            r += `PEDIDO #${String(comanda.numero).padStart(3, '0')}` +
+                (comanda.antesFechamento ? ' (antes do fechamento)' : '');
             if (totalTickets > 1) {
                 r += ` (${ticketNum}/${totalTickets})`;
             }
@@ -17557,7 +17695,9 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
             switch (state.reportPeriod) {
                 case 'day':
-                    start.setHours(0, 0, 0, 0);
+                    // Hoje = período atual: depois do fechamento
+                    // de hoje, começa zerado (ver helpers acima).
+                    start = new Date(inicioPeriodoAtualPDV());
                     end.setHours(23, 59, 59, 999);
                     break;
                 case 'week':
@@ -17663,7 +17803,9 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             updateSaborReport(allPedidos);
             let diasRelatorio = Math.max(1, Math.ceil((endTime - startTime) / (1000 * 60 * 60 * 24)));
             if (state.reportPeriod === 'day') diasRelatorio = 1;
-            updateFinanceiroRelatorio(allPedidos, diasRelatorio);
+            updateFinanceiroRelatorio(allPedidos, diasRelatorio,
+                { semCustoFixo: state.reportPeriod === 'day' && !!ultimoFechamentoHojePDV() });
+            try { atualizarAvisoFechamentoCaixaPDV(); } catch (e) {}
             renderSavedReports();
         }
 
@@ -17714,8 +17856,8 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             `;
         }
 
-        function updateFinanceiroRelatorio(pedidosPeriodo, diasPeriodo) {
-            const r = calcularLucroPeriodo(pedidosPeriodo, diasPeriodo);
+        function updateFinanceiroRelatorio(pedidosPeriodo, diasPeriodo, opcoes) {
+            const r = calcularLucroPeriodo(pedidosPeriodo, diasPeriodo, opcoes);
 
             document.getElementById('relFat').textContent = formatMoney(r.receita);
             document.getElementById('relGastos').textContent = formatMoney(r.custoTotal);
@@ -17731,11 +17873,11 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             if (elExtras) elExtras.textContent = formatMoney(r.despesasExtrasTotal);
         }
 
-        async function printReportOnly() {
+        async function printReportOnly(foto) {
             if (!(await ensurePrinterReady())) return;
 
-            const { start, end } = getDateRange();
-            const allPedidos = [...state.pedidos, ...state.comandas].filter(p => {
+            const { start, end } = foto || getDateRange();
+            const allPedidos = (foto && foto.allPedidos) || [...state.pedidos, ...state.comandas].filter(p => {
                 const date = new Date(p.timestamp);
                 return date >= start && date <= end;
             });
@@ -17783,8 +17925,11 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             r += `Cartao: ${formatMoney(pagamentos.cartao)}\n\n`;
 
             let diasPeriodoImpressao = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
-            if (state.reportPeriod === 'day') diasPeriodoImpressao = 1;
-            const resUnif = calcularLucroPeriodo(allPedidos, diasPeriodoImpressao);
+            if (state.reportPeriod === 'day' || foto) diasPeriodoImpressao = 1;
+            const resUnif = calcularLucroPeriodo(allPedidos, diasPeriodoImpressao, foto ? {
+                semCustoFixo: !!foto.semCustoFixo,
+                despesasExtrasTotal: foto.despesasExtrasTotal
+            } : { semCustoFixo: state.reportPeriod === 'day' && !!ultimoFechamentoHojePDV() });
 
             r += 'FINANCEIRO:\n';
             r += `Faturamento: ${formatMoney(resUnif.receita)}\n`;
@@ -17839,7 +17984,8 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
             let diasPeriodo = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
             if (state.reportPeriod === 'day') diasPeriodo = 1;
-            const resUnif = calcularLucroPeriodo(allPedidos, diasPeriodo);
+            const resUnif = calcularLucroPeriodo(allPedidos, diasPeriodo,
+                { semCustoFixo: state.reportPeriod === 'day' && !!ultimoFechamentoHojePDV() });
 
             const periodoLabel = start.toDateString() === end.toDateString()
                 ? start.toLocaleDateString('pt-BR')
@@ -17933,27 +18079,62 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
         verificarAvisoMeiaNoite();
 
         async function closeCashier() {
-            if (!confirm('Deseja fechar o caixa e gerar relatorio final?')) return;
-
-            const { start, end } = getDateRange();
-            const allPedidos = [...state.pedidos, ...state.comandas].filter(p => {
-                const date = new Date(p.timestamp);
-                return date >= start && date <= end;
+            // Fechar Caixa fecha o PERÍODO ATUAL (desde o último
+            // fechamento de hoje, ou do início do dia) até agora,
+            // independente do filtro da tela, e o período novo
+            // recomeça zerado (próxima comanda #001). Semana/Mês/
+            // Personalizado continuam mostrando o dia inteiro.
+            var agora = new Date();
+            var fechamentoAnterior = ultimoFechamentoHojePDV(agora);
+            var inicio = new Date(inicioPeriodoAtualPDV());
+            var allPedidos = [...(state.pedidos || []), ...(state.comandas || [])].filter(p => {
+                const t = new Date(p.timestamp).getTime();
+                return t >= inicio.getTime() && t <= agora.getTime();
             });
 
-            let diasFechamento = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
-            if (state.reportPeriod === 'day') diasFechamento = 1;
-            const lucroUnificado = calcularLucroPeriodo(allPedidos, diasFechamento);
+            if (!allPedidos.length) {
+                showToast('💰 Nada novo para fechar desde o último fechamento', 'error');
+                return;
+            }
+
+            const faturamento = allPedidos.reduce((s, p) => s + (p.total || 0), 0);
+            const pendentesEntrega = (state.comandas || []).filter(comandaPendenteEntregaPDV);
+            let msg = 'Fechar o caixa? ' + allPedidos.length + ' pedido(s) · ' +
+                formatMoney(faturamento) + '. O período novo recomeça zerado e a ' +
+                'próxima comanda é a #001.';
+            if (pendentesEntrega.length) {
+                msg += ' ' + pendentesEntrega.length + ' entrega(s) ainda não entregue(s) ' +
+                    'continua(m) aberta(s) para o motoboy (marcada(s) "antes do fechamento").';
+            }
+            if (state.pedidoEmAndamento && state.pedidoEmAndamento.ativo &&
+                state.pedidoEmAndamento.itens && state.pedidoEmAndamento.itens.length) {
+                msg += ' O pedido em andamento NÃO entra neste fechamento.';
+            }
+            if (state.reportPeriod !== 'day') {
+                msg += ' (O filtro da tela não muda o fechamento: ele fecha o período ' +
+                    'atual de hoje; o relatório do período selecionado continua em ' +
+                    'Imprimir/Enviar Relatório.)';
+            }
+            if (!confirm(msg)) return;
+
+            // Custo fixo do dia entra só no primeiro fechamento do
+            // dia; no período novo ele não volta (senão o lucro
+            // nasce negativo). Despesas extras digitadas entram
+            // neste fechamento e zeram para o período novo.
+            const lucroUnificado = calcularLucroPeriodo(allPedidos, 1,
+                { semCustoFixo: !!fechamentoAnterior });
 
             const report = {
-                id: gerarIdRelatorioCaixaPDV(Date.now(), obterAparelhoIdPDV()),
-                period: { start: start.toISOString(), end: end.toISOString() },
+                id: gerarIdRelatorioCaixaPDV(agora.getTime(), obterAparelhoIdPDV()),
+                fechamento: true,
+                fechadoEm: agora.toISOString(),
+                period: { start: inicio.toISOString(), end: agora.toISOString() },
                 totalPedidos: allPedidos.length,
                 faturamento: lucroUnificado.receita,
                 pedidos: allPedidos,
                 finance: state.finance,
                 lucroUnificado,
-                timestamp: new Date().toISOString()
+                timestamp: agora.toISOString()
             };
 
             const savedReports = JSON.parse(localStorage.getItem('super10_reports') || '[]');
@@ -17961,30 +18142,58 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             if (savedReports.length > 30) savedReports.pop();
             localStorage.setItem('super10_reports', JSON.stringify(savedReports));
             // Nuvem: grava (ou enfileira, se estiver sem rede)
-            // sem travar o fechamento nem a impressão.
+            // sem travar o fechamento nem a impressão. É este
+            // relatório que zera o período no outro celular.
             gravarRelatorioCaixaNuvemPDV(report);
 
-            printReportOnly();
-
-            showToast('Caixa fechado e relatorio salvo!');
-
-            if (state.comandas.length > 0) {
-                var finalizadoEmCaixa = new Date().toISOString();
-                state.pedidos.push(...state.comandas.map(c => ({
+            // Comandas do período vão para o histórico, MENOS as
+            // entregas ainda não entregues (ficam abertas para o
+            // motoboy, marcadas) e as com horário depois do
+            // fechamento (relógio de outro aparelho adiantado).
+            const mover = [], ficar = [];
+            (state.comandas || []).forEach(c => {
+                const t = new Date(c.timestamp).getTime();
+                if (comandaPendenteEntregaPDV(c) || t > agora.getTime()) {
+                    if (comandaPendenteEntregaPDV(c) && t <= agora.getTime()) {
+                        c.antesFechamento = true;
+                    }
+                    ficar.push(c);
+                } else {
+                    mover.push(c);
+                }
+            });
+            if (mover.length) {
+                var finalizadoEmCaixa = agora.toISOString();
+                state.pedidos.push(...mover.map(c => ({
                     ...c,
                     status: 'completed',
                     completedAt: finalizadoEmCaixa,
                     finalizadoEm: finalizadoEmCaixa
                 })));
-                atualizarFinalizacaoVendasBalcao(state.comandas, finalizadoEmCaixa);
-                state.comandas = [];
-                saveData();
-                updateComandaList();
+                try { finalizarPedidosFirebase(mover, finalizadoEmCaixa); } catch (e) {}
+                atualizarFinalizacaoVendasBalcao(mover, finalizadoEmCaixa);
             }
+            state.comandas = ficar;
+            state.despesasExtras = { mercado: 0, gasolina: 0, outros: 0 };
+            saveData();
+            updateComandaList();
+
+            // Imprime o fechamento que acabou de fechar (não o
+            // período novo, já zerado na tela).
+            printReportOnly({
+                start: inicio, end: agora, allPedidos: allPedidos,
+                semCustoFixo: !!fechamentoAnterior,
+                despesasExtrasTotal: lucroUnificado.despesasExtrasTotal
+            });
+
+            showToast('💰 Caixa fechado: ' + formatMoney(faturamento) +
+                ' · período novo zerado · próxima comanda #001');
 
             renderSavedReports();
+            updateStats();
+            try { atualizarDashCustos(); } catch (e) {}
+            try { loadFinanceData(); } catch (e) {}
         }
-
         function renderSavedReports() {
             const container = document.getElementById('savedReports');
             if (!container) return;
@@ -18889,14 +19098,15 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             // Lucro do dia de hoje, com a mesma fórmula do banner/Dashboard de Custos
             // (Custo Fixo proporcional ao dia + CMV + despesas extras).
             const hoje = new Date();
-            const inicioHoje = new Date(hoje); inicioHoje.setHours(0, 0, 0, 0);
+            const inicioHoje = new Date(inicioPeriodoAtualPDV());
             const fimHoje = new Date(hoje); fimHoje.setHours(23, 59, 59, 999);
             const pedidosHoje = [...state.pedidos, ...state.comandas].filter(p => {
                 const t = new Date(p.timestamp).getTime();
                 return t >= inicioHoje.getTime() && t <= fimHoje.getTime();
             });
 
-            const r = calcularLucroPeriodo(pedidosHoje, 1);
+            const r = calcularLucroPeriodo(pedidosHoje, 1,
+                { semCustoFixo: !!ultimoFechamentoHojePDV() });
 
             document.getElementById('totalGastos').textContent = formatMoney(r.custoTotal);
             document.getElementById('faturamentoAtual').textContent = formatMoney(r.receita);
@@ -19626,17 +19836,20 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
         // pelo período desejado e o número de dias que esse período cobre
         // (usado para proratear os Custos Fixos mensais, do mesmo jeito que
         // o Dashboard de Custos sempre fez).
-        function calcularLucroPeriodo(pedidosPeriodo, diasPeriodo) {
+        function calcularLucroPeriodo(pedidosPeriodo, diasPeriodo, opcoes) {
             const receita = (pedidosPeriodo || []).reduce((s, p) => s + (p.total || 0), 0);
 
             const totalMensalFixos = custosState.fixos.reduce((s, cf) => s + (parseFloat(cf.valor) || 0), 0);
             const diasAbertos = custosState.diasAbertos || 20;
             const custoFixoDia = totalMensalFixos / (diasAbertos || 1);
-            const custoFixoPeriodo = custoFixoDia * Math.max(1, diasPeriodo || 1);
+            const custoFixoPeriodo = (opcoes && opcoes.semCustoFixo) ? 0
+                : custoFixoDia * Math.max(1, diasPeriodo || 1);
 
             const cmvPeriodo = calcCMVPeriodo(pedidosPeriodo || []);
 
-            const despesasExtrasTotal = Object.values(state.despesasExtras || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
+            const despesasExtrasTotal = (opcoes && typeof opcoes.despesasExtrasTotal === 'number')
+                ? opcoes.despesasExtrasTotal
+                : Object.values(state.despesasExtras || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
 
             const custoTotal = custoFixoPeriodo + cmvPeriodo + despesasExtrasTotal;
             const lucro = receita - custoTotal;
@@ -20958,7 +21171,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             let start = new Date(), end = new Date();
             end.setHours(23, 59, 59, 999);
             if (custosDashPeriodo === 'hoje') {
-                start.setHours(0, 0, 0, 0);
+                start = new Date(inicioPeriodoAtualPDV());
             } else if (custosDashPeriodo === 'semana') {
                 const day = start.getDay();
                 start.setDate(start.getDate() - (day === 0 ? 6 : day - 1));
@@ -20994,8 +21207,13 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             let diasPeriodo = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
             if (custosDashPeriodo === 'hoje') diasPeriodo = 1;
 
-            const r = calcularLucroPeriodo(allPedidos, diasPeriodo);
+            const semCustoFixoDash = custosDashPeriodo === 'hoje' && !!ultimoFechamentoHojePDV();
+            const r = calcularLucroPeriodo(allPedidos, diasPeriodo, { semCustoFixo: semCustoFixoDash });
             const { receita, custoFixoPeriodo: despesaFixa, cmvPeriodo, despesasExtrasTotal, lucro, margemPct } = r;
+            const labelDash = document.getElementById('custosDashPeriodoLabel');
+            if (labelDash && custosDashPeriodo === 'hoje') {
+                labelDash.textContent = semCustoFixoDash ? 'Período novo (depois do fechamento)' : 'Hoje';
+            }
 
             const elR = document.getElementById('dashReceita');
             const elD = document.getElementById('dashDespesa');
@@ -21011,7 +21229,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
             const detalhe = document.getElementById('dashDetalheGastos');
             if (detalhe) {
-                const temFixos = custosState.fixos.length > 0;
+                const temFixos = custosState.fixos.length > 0 && !semCustoFixoDash;
                 const temCMV = cmvPeriodo > 0;
                 const temExtras = despesasExtrasTotal > 0;
                 let det = '';
