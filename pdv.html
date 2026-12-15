@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-14d -->
+<!-- PDV-VERSAO: 2026-12-15a-voz-cardapio -->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -4178,7 +4178,7 @@
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 14/12d — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12a — senha de acesso</div>
         </div>
     </div>
 
@@ -4192,7 +4192,7 @@
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-14d';
+        var VERSAO_ATUAL = '2026-12-15a-voz-cardapio';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4214,7 +4214,7 @@
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 14/12d — senha de acesso';
+            if (linha) linha.textContent = 'Versão 15/12a — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -9967,7 +9967,7 @@
                 // não depende de Firebase, saveData nem do state.
                 try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
             }
-            if (!ok) { mostrarErro('Senha incorreta (versão 14/12d). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 15/12a). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -9977,7 +9977,7 @@
             try { iniciarFirebasePDV(); } catch (e) {}
             } catch (e) {
                 try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
-                mostrarErro('Algo falhou ao entrar (versão 14/12d). Feche e abra o PDV e tente de novo.');
+                mostrarErro('Algo falhou ao entrar (versão 15/12a). Feche e abra o PDV e tente de novo.');
             }
         }
 
@@ -21814,7 +21814,22 @@
         };
     }
     function vozAliasesBorda(b) {
-        return [vozNorm(b.nome).replace(/^borda de /, ''), vozNorm(b.id).replace(/_/g, ' ')];
+        var base = vozNorm(b.nome).replace(/^borda de /, '').replace(/^borda /, '');
+        var set = {};
+        function add(a) { a = vozNorm(a); if (a.length >= 3) set[a] = true; }
+        add(base);
+        add(vozNorm(b.id).replace(/_/g, ' '));
+        add(base.replace(/\s+/g, ''));
+        add(base.replace(/\b(com|e|de|da|do)\b/g, ' ').replace(/\s+/g, ' '));
+        if (/catupiry/.test(base)) { add('catupiri'); add('catupiry'); }
+        if (/cheddar/.test(base)) { add('chedar'); add('xedar'); add('cheder'); }
+        if (/chocolate/.test(base)) { add('xocolate'); add('chocolati'); }
+        if (/cream cheese/.test(base)) { add('cream cheese'); add('crem chis'); add('cream'); }
+        if (/presunto e queijo/.test(base)) { add('presunto queijo'); add('presunto com queijo'); add('queijo'); }
+        if (/calabresa e queijo/.test(base)) { add('calabresa queijo'); add('calabresa com queijo'); add('queijo'); }
+        if (/doce de leite/.test(base)) { add('doce leite'); add('doce de leite'); }
+        Object.keys(set).slice().forEach(function (a) { if (/[aeiou]$/.test(a)) add(a + 's'); });
+        return Object.keys(set);
     }
     // Borda falada: única ("borda de catupiry"), metade/metade ("borda
     // de chocolate metade cheddar", "borda metade chocolate metade
@@ -21845,6 +21860,15 @@
             if (!distintas.some(function (d) { return d.item.id === a.item.id; })) distintas.push(a);
         });
         if (!distintas.length) return null;
+        if (distintas[0].ambiguo) {
+            return {
+                ambiguo: {
+                    opcoes: distintas[0].ambiguo.slice(0, 5),
+                    inicio: inicio + distintas[0].inicio, fim: inicio + distintas[0].fim
+                },
+                inicio: inicio, fim: inicio + distintas[0].fim
+            };
+        }
         if (distintas.length >= 2 && /\bmetade\b/.test(area.slice(0, distintas[1].fim))) {
             return {
                 borda: vozBordaComposta(distintas[0].item, distintas[1].item),
@@ -21929,25 +21953,27 @@
         function add(a) { a = vozNorm(a); if (a.length >= 3) set[a] = true; }
         add(base);
         add(base.replace(/^(nossa|da|do|de)\s+/, ''));
-        if (/frango catupiry/.test(base)) { add('frango com catupiry'); add('frango e catupiry'); }
-        if (/fran bacon/.test(base)) { add('frango bacon'); add('frango com bacon'); add('franbacon'); }
-        if (/frango cream/.test(base)) { add('frango com cream cheese'); add('frango cream cheese'); add('frango com cream'); }
-        if (/quatro queijos/.test(base)) { add('4 queijos'); add('quatro queijo'); }
-        if (/chocolate com morango/.test(base)) { add('chocolate morango'); add('chocolate e morango'); }
-        if (/morango com doce de leite/.test(base)) { add('morango doce de leite'); add('morango com doce'); }
-        if (/mussarela/.test(base)) { add('mucarela'); add('mozarela'); add('mozzarella'); add('musarela'); }
-        if (/marguerita/.test(base)) { add('margherita'); add('margarita'); }
-        if (/da vovo/.test(base)) { add('vovo'); add('pizza da vovo'); }
-        if (/california/.test(base)) { add('california'); }
-        if (/calabresa/.test(base) && !/calabacon/.test(base)) { add('calabreza'); add('calabressa'); }
-        if (/portuguesa/.test(base)) { add('portugueza'); add('portugues'); }
-        if (/frango catupiry/.test(base)) { add('frango catupiri'); add('frango com catupiri'); }
-        if (/mussarela/.test(base)) { add('queijo'); add('muçarela'); }
-        if (/quatro queijos/.test(base)) { add('4 queijo'); }
-        if (/chocolate c\/ morango/.test(base) || /chocolate com morango/.test(base)) { add('chocolate com morango'); }
-        if (/doce de leite/.test(base) && !/morango/.test(base)) { add('doce leite'); }
-        if (/lanca chamas/.test(base)) { add('lanca chama'); }
-        if (/chita gostosa/.test(base)) { add('chita gostosa'); }
+        // Falado junto ou sem conector: "frangocatupiry",
+        // "frango catupiry", "romeu julieta", "tres queijo".
+        add(base.replace(/\s+/g, ''));
+        add(base.replace(/\b(com|e|de|da|do)\b/g, ' ').replace(/\s+/g, ' ').trim());
+        add(base.replace(/\b(com|e|de|da|do)\b/g, ''));
+        // Apelidos como o cliente realmente fala (e como o
+        // reconhecimento costuma transcrever errado), só dos
+        // sabores que existem no Super-10.
+        if (/^super 10$/.test(base)) { add('super dez'); add('super10'); }
+        if (/frango com catupiry/.test(base)) { add('frango catupiry'); add('frango e catupiry'); add('frango catupiri'); add('frango com catupiri'); add('catupiry'); add('frango'); }
+        if (/tres queijo/.test(base)) { add('tres queijos'); add('3 queijos'); add('3 queijo'); add('queijo'); }
+        if (/^mussarela$/.test(base)) { add('mucarela'); add('mozarela'); add('mozzarella'); add('musarela'); add('queijo'); }
+        if (/^margarita$/.test(base)) { add('marguerita'); add('margherita'); add('margaritta'); }
+        if (/^calabresa$/.test(base)) { add('calabreza'); add('calabressa'); }
+        if (/^portuguesa$/.test(base)) { add('portugueza'); add('portugues'); }
+        if (/^bacon$/.test(base)) { add('beico'); add('beicon'); add('beicom'); }
+        if (/^napolitana$/.test(base)) { add('napolita'); add('napolitano'); }
+        if (/^vegetariana$/.test(base)) { add('vegetariano'); add('vejetariana'); }
+        if (/banana nevada/.test(base)) { add('banana com neve'); add('nevada'); }
+        if (/romeu e julieta/.test(base)) { add('romeu julieta'); add('romeu com julieta'); }
+        if (/^prestigio$/.test(base)) { add('prestijo'); }
         // Plural falado: "duas calabresas grandes", "todas as portuguesas".
         Object.keys(set).slice().forEach(function (a) {
             if (/[aeiou]$/.test(a)) add(a + 's');
@@ -21955,18 +21981,23 @@
         return Object.keys(set);
     }
     function vozMarcaBebida(item) {
-        var n = vozNorm(item.nome);
+        var n = vozNorm(item._nomeBase || item.nome);
         if (/coca/.test(n)) return 'coca';
-        if (/guarana/.test(n)) return 'guarana';
         if (/fanta/.test(n)) return 'fanta';
-        if (/sprite/.test(n)) return 'sprite';
-        return n.replace(/\s+(2l|1 5l|600ml|lata).*$/, '');
+        if (/mineiro/.test(n)) return 'mineiro';
+        if (/kuat/.test(n)) return 'kuat';
+        if (/agua sem gas/.test(n)) return 'agua sem gas';
+        if (/agua com gas/.test(n)) return 'agua com gas';
+        if (/suco/.test(n)) return 'suco natural';
+        return n.replace(/\s+(2l|1 5l|600ml|lata|pitchula|500ml|350ml|310ml|250ml).*$/, '');
     }
     function vozTamanhoBebida(item) {
         var n = vozNorm(item.nome);
+        if (/pitchula/.test(n)) return 'pitchula';
         if (/2l|2 litros/.test(n)) return '2l';
         if (/1 5l|1,5/.test(n)) return '1,5l';
         if (/600/.test(n)) return '600ml';
+        if (/500ml/.test(n)) return '500ml';
         if (/lata/.test(n)) return 'lata';
         return '';
     }
@@ -21974,7 +22005,13 @@
         if (item.categoria && item.categoria !== 'bebidas') {
             var setS = {};
             function addS(a) { a = vozNorm(a); if (a.length >= 3) setS[a] = true; }
+            var baseS = vozNorm(item._nomeBase || item.nome);
             addS(item.nome);
+            // Falado junto ou sem conector: "pastelqueijo",
+            // "caldo frango", "bolo pote", "mousse maracuja".
+            addS(baseS.replace(/\s+/g, ''));
+            addS(baseS.replace(/\b(com|e|de|da|do|seu|sua)\b/g, ' ').replace(/\s+/g, ' ').trim());
+            addS(baseS.replace(/\b(com|e|de|da|do|seu|sua)\b/g, ''));
             if (item._nomeBase) {
                 addS(item._nomeBase);
                 addS(item._nomeBase + ' ' + item.variacao);
@@ -21987,11 +22024,36 @@
                     addS(item._nomeBase + ' ' + ({ P: 'pequeno', M: 'medio', G: 'grande' })[String(item.variacao).toUpperCase()]);
                 }
             }
-            addS(vozNorm(item._nomeBase || item.nome) + 's');
-            addS(vozNorm(item._nomeBase || item.nome).replace(/\bpastel\b/g, 'pasteis').replace(/l$/, 'is'));
+            addS(baseS + 's');
+            addS(baseS.replace(/\bpastel\b/g, 'pasteis').replace(/l$/, 'is'));
             var curto = vozNorm(item.nome).replace(/^x /, 'xis ').replace(/^dog /, 'hot dog ');
             addS(curto);
-            if (/^x-/.test(vozNorm(item._nomeBase || item.nome))) addS('xis ' + vozNorm(item.nome).replace(/^x /, ''));
+            if (/^x-/.test(baseS)) addS('xis ' + vozNorm(item.nome).replace(/^x /, ''));
+            // Como o cliente fala os itens do Super-10. Nome genérico
+            // ("pastel", "caldo", "dog", "batata") entra em todos os
+            // itens da família: a dúvida vira pergunta com botões,
+            // nunca chute. Variações do mesmo item (açaí 200/300/500)
+            // continuam caindo na do meio pelo nome pelado.
+            if (/^x-super 10$/.test(baseS)) { addS('xis super dez'); addS('x super dez'); addS('xis super 10'); }
+            if (/^x-egg$/.test(baseS)) { addS('xis egg'); addS('xis egue'); addS('xis ovo'); }
+            if (/^dog /.test(baseS)) {
+                addS('hot dog'); addS('dog'); addS('cachorro quente');
+                addS(baseS.replace(/^dog /, 'cachorro quente '));
+                addS(baseS.replace(/^dog /, 'hot dog '));
+                addS(baseS.replace(/ ao molho$/, ''));
+                addS(baseS.replace(/ ao molho$/, '').replace(/^dog /, 'hot dog '));
+                addS(baseS.replace(/ ao molho$/, '').replace(/^dog /, 'cachorro quente '));
+            }
+            if (/^batata frita/.test(baseS)) { addS('batata frita'); addS('batata'); }
+            if (/macarrao/.test(baseS)) { addS('macarrao'); addS('monte seu macarrao'); }
+            if (/^caldo /.test(baseS)) { addS('caldo'); }
+            if (/^pastel /.test(baseS)) { addS('pastel'); addS('pasteis'); }
+            if (/^acai$/.test(baseS)) { addS('acai'); addS('assai'); }
+            if (/^suco natural$/.test(baseS)) { addS('suco'); addS('suco natural'); }
+            if (/^bolo do pote$/.test(baseS)) { addS('bolo pote'); addS('bolo de pote'); addS('bolo no pote'); }
+            if (/^mousse/.test(baseS)) { addS('mousse'); addS('musse'); addS('mousse maracuja'); }
+            if (/^bombom/.test(baseS)) { addS('bombom'); }
+            if (/^pave$/.test(baseS)) { addS('pave'); }
             return Object.keys(setS);
         }
         var marca = vozMarcaBebida(item);
@@ -21999,16 +22061,22 @@
         var set = {};
         function add(a) { a = vozNorm(a); if (a.length >= 3) set[a] = true; }
         add(item.nome);
+        add(vozNorm(item.nome).replace(/\s+/g, ''));
         var marcas = [marca];
         if (marca === 'coca') marcas.push('coca cola');
-        if (marca === 'guarana') marcas.push('guarana antarctica', 'guarana antartica');
         if (marca === 'fanta') marcas.push('fanta laranja');
+        if (marca === 'mineiro') marcas.push('guarana mineiro');
+        if (marca === 'kuat') marcas.push('guarana kuat', 'kuat guarana');
+        if (marca === 'agua sem gas') { marcas.push('agua sem gas', 'agua mineral sem gas'); add('agua'); }
+        if (marca === 'agua com gas') { marcas.push('agua com gas', 'agua mineral com gas'); add('agua'); }
         var tamanhos = [];
         if (tam === '2l') tamanhos = ['2l', '2 litros', 'dois litros', 'de dois litros', 'garrafa de dois litros'];
-        if (tam === '1,5l') tamanhos = ['1,5l', '1 5l', 'um litro e meio', '1 litro e meio', 'um e meio'];
+        if (tam === '1,5l') tamanhos = ['1,5l', '1 5l', 'um litro e meio', '1 litro e meio', 'um e meio', 'litro e meio'];
         if (tam === '600ml') tamanhos = ['600ml', '600 ml', 'seiscentos ml', 'seiscentos'];
+        if (tam === '500ml') tamanhos = ['500ml', '500 ml', 'quinhentos ml', 'quinhentos'];
         if (tam === 'lata') tamanhos = ['lata', 'latinha', 'em lata'];
-        marcas.slice().forEach(function (m) { marcas.push(m + 's'); }); // plural: guaranás, cocas...
+        if (tam === 'pitchula') tamanhos = ['pitchula', 'pitula', 'pichula', '250ml', '250 ml'];
+        marcas.slice().forEach(function (m) { marcas.push(m + 's'); }); // plural: cocas, mineiros...
         marcas.forEach(function (m) {
             tamanhos.forEach(function (t) { add(m + ' ' + t); add(m + ' de ' + t); });
         });
@@ -22016,8 +22084,93 @@
     }
 
 
-    // Acha ocorrências (sem sobrepor) dos apelidos no texto.
-    // Retorna [{item, inicio, fim, apelido}] ordenado por posição.
+    // ---------- equivalências fonéticas pt-BR ----------
+    // O reconhecimento erra sempre do mesmo jeito: ch/tch/x/f,
+    // j/g, s/z, c/k/qu, v/b, d/t, vogais e/i e o/u, r/l, m/n,
+    // sílaba comida. vozFon reduz falado e nome do cardápio à
+    // mesma forma e a distância cobra barato dessas trocas —
+    // vale para TODO o cardápio (pizza, item simples, bebida,
+    // borda, adicional), inclusive item novo cadastrado depois.
+    function vozFon(s) {
+        return vozNorm(s)
+            .replace(/^i(?=s[^aeiou])/, '').replace(/^e(?=s[^aeiou])/, '')
+            .replace(/\s+/g, '')
+            .replace(/ph/g, 'f').replace(/tch/g, 'x').replace(/ch/g, 'x').replace(/sh/g, 'x')
+            .replace(/lh/g, 'li').replace(/nh/g, 'ni')
+            .replace(/qu/g, 'k').replace(/c(?=[ei])/g, 's').replace(/c/g, 'k')
+            .replace(/g/g, 'j').replace(/ss/g, 's').replace(/rr/g, 'r')
+            .replace(/z/g, 's').replace(/y/g, 'i').replace(/w/g, 'u').replace(/h/g, '')
+            .replace(/v/g, 'b').replace(/d/g, 't')
+            .replace(/ou/g, 'o').replace(/ei/g, 'e').replace(/ai/g, 'a')
+            .replace(/e/g, 'i').replace(/o/g, 'u')
+            .replace(/([a-z])\1+/g, '$1')
+            .replace(/l/g, 'r').replace(/m/g, 'n');
+    }
+    function vozCustoTroca(a, b) {
+        if (a === b) return 0;
+        if ('aeiou'.indexOf(a) >= 0 && 'aeiou'.indexOf(b) >= 0) return 0.4;
+        var grupos = ['xfvb', 'sxz', 'bp', 'dt', 'gjk', 'mn', 'rl'];
+        for (var i = 0; i < grupos.length; i++) {
+            if (grupos[i].indexOf(a) >= 0 && grupos[i].indexOf(b) >= 0) return 0.35;
+        }
+        return 1;
+    }
+    function vozDistanciaFon(a, b) {
+        var m = [];
+        for (var i = 0; i <= b.length; i++) m[i] = [i];
+        for (var j = 0; j <= a.length; j++) m[0][j] = j;
+        for (i = 1; i <= b.length; i++) {
+            for (j = 1; j <= a.length; j++) {
+                m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1,
+                    m[i - 1][j - 1] + vozCustoTroca(b.charAt(i - 1), a.charAt(j - 1)));
+            }
+        }
+        return m[b.length][a.length];
+    }
+    function vozSimilaridade(a, b) {
+        a = vozFon(a); b = vozFon(b);
+        if (!a || !b) return 0;
+        if (a === b) return 1;
+        var sim = 1 - vozDistanciaFon(a, b) / Math.max(a.length, b.length);
+        // Esqueleto de consoantes: sílaba/vogal comida ainda casa.
+        var ea = a.charAt(0) + a.slice(1).replace(/[aeiou]/g, '');
+        var eb = b.charAt(0) + b.slice(1).replace(/[aeiou]/g, '');
+        if (a.indexOf(b) === 0 || b.indexOf(a) === 0) sim = Math.max(sim, 0.85);
+        if (a.charAt(0) !== b.charAt(0)) sim *= 0.92; // "nosse" nao e "doce"
+        if (ea.length >= 3 && eb.length >= 3) {
+            var simE = 1 - vozDistanciaFon(ea, eb) / Math.max(ea.length, eb.length);
+            sim = Math.max(sim, simE * 0.97);
+        }
+        // Sílaba comida: o falado é o nome com letras faltando, na
+        // ordem ("calabesa", "portugesa", "marguita", "choclate").
+        var menor = a.length <= b.length ? a : b;
+        var maior = a.length <= b.length ? b : a;
+        if (menor.length >= 3 &&
+            (menor.charAt(0) === maior.charAt(0) || maior.slice(-menor.length) === menor) &&
+            menor.length / maior.length >= 0.62) {
+            var p = 0;
+            for (var i = 0; i < maior.length && p < menor.length; i++) {
+                if (maior.charAt(i) === menor.charAt(p)) p++;
+            }
+            if (p === menor.length) {
+                sim = Math.max(sim, 0.8 + 0.15 * (menor.length / maior.length));
+            }
+        }
+        return sim;
+    }
+    var VOZ_PALAVRAS_COMANDO = {};
+    ('quero queria pode favor pizza pizzas grande grandes media medias metade metades sabor sabores ' +
+     'borda bordas com sem uma um duas dois tres quatro cinco seis sete oito nove dez outra outro mais ' +
+     'tira tirar retira retirar troca trocar muda mudar coloca colocar adiciona finaliza finalizar pronto ' +
+     'endereco entrega entregar retirada balcao obrigado obrigada sim nao entao agora depois tambem tamanho ' +
+     'refrigerante refri bebida bebidas litro litros lata latinha garrafa gelado gelada').split(' ')
+        .forEach(function (w) { VOZ_PALAVRAS_COMANDO[w] = true; });
+    // Acha ocorrências (sem sobrepor) dos apelidos no texto: primeiro
+    // exato; depois tolerante a erro de transcrição (junto, letra
+    // trocada, sílaba comida). Nome inteiro vence apelido. Dúvida
+    // entre dois itens parecidos vem marcada em .ambiguo para
+    // perguntar — nunca chuta em silêncio.
+    // Retorna [{item, inicio, fim, apelido, ambiguo?}] por posição.
     function vozAchar(textoNorm, itens, aliasesFn) {
         var candidatos = [];
         itens.forEach(function (item) {
@@ -22026,19 +22179,136 @@
                 while (true) {
                     var pos = (' ' + textoNorm + ' ').indexOf(' ' + apelido + ' ', idx);
                     if (pos < 0) break;
-                    candidatos.push({ item: item, inicio: pos, fim: pos + apelido.length, apelido: apelido });
+                    candidatos.push({ item: item, inicio: pos, fim: pos + apelido.length, apelido: apelido, confianca: 1, nomeInteiro: vozNorm(item.nome) === apelido });
                     idx = pos + 1;
                 }
             });
         });
         // Apelido maior ganha (ex.: "chocolate com morango" vence "chocolate").
         candidatos.sort(function (a, b) {
-            return (b.apelido.length - a.apelido.length) || (a.inicio - b.inicio);
+            return (b.apelido.length - a.apelido.length) ||
+                ((b.nomeInteiro ? 1 : 0) - (a.nomeInteiro ? 1 : 0)) || (a.inicio - b.inicio);
         });
         var escolhidos = [];
         candidatos.forEach(function (c) {
-            var sobrepoe = escolhidos.some(function (e) { return c.inicio < e.fim && e.inicio < c.fim; });
-            if (!sobrepoe) escolhidos.push(c);
+            var sobrepoe = escolhidos.filter(function (e) { return c.inicio < e.fim && e.inicio < c.fim; });
+            if (!sobrepoe.length) { escolhidos.push(c); return; }
+            // Mesmo trecho exato para dois itens ("frango", "doce",
+            // "queijo"): ambiguidade de verdade, pergunta depois.
+            sobrepoe.forEach(function (e) {
+                if (e.inicio === c.inicio && e.fim === c.fim && e.item !== c.item &&
+                    !(e.nomeInteiro && !c.nomeInteiro) &&
+                    !(e.item._nomeBase && e.item._nomeBase === c.item._nomeBase &&
+                      e.item.categoria === c.item.categoria)) {
+                    e.ambiguo = e.ambiguo || [e.item];
+                    if (e.ambiguo.indexOf(c.item) < 0 &&
+                        !e.ambiguo.some(function (o) {
+                            return o._nomeBase && o._nomeBase === c.item._nomeBase &&
+                                o.categoria === c.item.categoria;
+                        })) e.ambiguo.push(c.item);
+                }
+            });
+        });
+        // --- passagem tolerante sobre o que sobrou da frase ---
+        var tokens = [], mTok, reTok = /[a-z0-9]+/g;
+        while ((mTok = reTok.exec(textoNorm))) {
+            tokens.push({ txt: mTok[0], inicio: mTok.index, fim: mTok.index + mTok[0].length });
+        }
+        var apelidosPorItem = itens.map(function (item) {
+            return { item: item, apelidos: aliasesFn(item) };
+        });
+        var fuzzy = [];
+        for (var n = 3; n >= 1; n--) {
+            for (var i = 0; i + n <= tokens.length; i++) {
+                var grupo = tokens.slice(i, i + n);
+                var inicio = grupo[0].inicio, fim = grupo[n - 1].fim;
+                // Frase maior tolerante pode conter apelido exato
+                // curto/genérico ("quatlo QUEIJOS", "flan BACON",
+                // "doce de reite"): não descarta aqui; na hora de
+                // aceitar, ela substitui o curto se casar bem.
+                if (escolhidos.some(function (e) {
+                    return inicio < e.fim && e.inicio < fim &&
+                        !(inicio <= e.inicio && e.fim <= fim && (fim - inicio) > (e.fim - e.inicio));
+                })) continue;
+                if (grupo.some(function (t) { return /^\d+$/.test(t.txt); })) continue;
+                // "lata"/"litro" no fim é tamanho da bebida, não
+                // comando: "vanta lata" tem que casar com Fanta Lata.
+                if (VOZ_PALAVRAS_COMANDO[grupo[0].txt] ||
+                    (VOZ_PALAVRAS_COMANDO[grupo[n - 1].txt] &&
+                     !/^(lata|latinha|litro|litros|dois|duas|seiscentos|quinhentos|meio|pitchula|pequeno|pequena|medio|gelada|gelado)$/.test(grupo[n - 1].txt))) continue;
+                // Palavra estrutural no meio ("flambeco METADE
+                // calabresa") não é nome de sabor: não casa frase
+                // atravessando a metade/tamanho.
+                if (grupo.some(function (t) {
+                    return /^(metade|metades|grande|grandes|media|medias|pizza|pizzas|sabor|sabores|borda|bordas)$/.test(t.txt);
+                })) continue;
+                if (/^(de|da|do|com|e)$/.test(grupo[0].txt) || /^(de|da|do|com|e)$/.test(grupo[n - 1].txt)) continue;
+                var falado = grupo.map(function (t) { return t.txt; }).join(' ');
+                if (falado.replace(/\s+/g, '').length < 3) continue;
+                // Marca de bebida sozinha ("mineiro", "coca") não
+                // casa com um tamanho qualquer: quem pergunta o
+                // tamanho com todas as opções é o vozInterpretar.
+                if (aliasesFn === vozAliasesBebida && n === 1 &&
+                    itens.some(function (it) { return it.categoria === 'bebidas' && vozSimilaridade(falado, vozMarcaBebida(it)) >= 0.85; })) continue;
+                var porItem = [];
+                apelidosPorItem.forEach(function (par) {
+                    var melhor = 0, melhorApelido = '';
+                    par.apelidos.forEach(function (apelido) {
+                        // Apelido de 1 palavra não casa frase de 3, e vice-versa.
+                        if (Math.abs(apelido.split(' ').length - n) > 1) return;
+                        var sim = vozSimilaridade(falado, apelido);
+                        if (n === 1 && apelido.indexOf(' ') < 0 && sim < 0.92 &&
+                            vozFon(falado).charAt(0) !== vozFon(apelido).charAt(0)) sim = 0;
+                        if (sim > melhor) { melhor = sim; melhorApelido = apelido; }
+                    });
+                    if (melhor > 0) porItem.push({ item: par.item, sim: melhor, apelido: melhorApelido, nomeInteiro: vozNorm(par.item.nome) === melhorApelido });
+                });
+                porItem.sort(function (a, b) {
+                    return (b.sim - a.sim) || ((b.nomeInteiro ? 1 : 0) - (a.nomeInteiro ? 1 : 0));
+                });
+                if (!porItem.length) continue;
+                var topo = porItem[0];
+                var tam = vozFon(falado).length;
+                var limiar = tam <= 5 ? 0.75 : (tam <= 7 ? 0.78 : 0.72);
+                if (aliasesFn === vozAliasesAdicional ||
+                    (aliasesFn === vozAliasesBebida && topo.item &&
+                     (topo.item.categoria === 'bebidas' || topo.item.categoria === 'suco'))) limiar += 0.1;
+                if (topo.sim < limiar) continue;
+                var cand = {
+                    item: topo.item, inicio: inicio, fim: fim, apelido: topo.apelido,
+                    falado: falado, confianca: topo.sim
+                };
+                if (porItem[1] && porItem[1].sim >= limiar - 0.05 && topo.sim - porItem[1].sim < 0.07 &&
+                    !(topo.item._nomeBase && topo.item._nomeBase === porItem[1].item._nomeBase &&
+                      topo.item.categoria === porItem[1].item.categoria) &&
+                    !(topo.nomeInteiro && !porItem[1].nomeInteiro && topo.apelido === porItem[1].apelido)) {
+                    cand.ambiguo = [topo.item, porItem[1].item];
+                }
+                fuzzy.push(cand);
+            }
+        }
+        // Frase mais longa e específica ganha de palavra solta
+        // parecida ("mineiro de dois" > "mineiro" sozinho).
+        fuzzy.sort(function (a, b) {
+            var pa = a.confianca + Math.min(a.fim - a.inicio, 30) * 0.002;
+            var pb = b.confianca + Math.min(b.fim - b.inicio, 30) * 0.002;
+            return (pb - pa) || (a.inicio - b.inicio);
+        });
+        fuzzy.forEach(function (c) {
+            var sobrepoe = escolhidos.filter(function (e) { return c.inicio < e.fim && e.inicio < c.fim; });
+            if (!sobrepoe.length) { escolhidos.push(c); return; }
+            // Substitui apelido exato curto contido na frase maior
+            // só com casamento forte e sem ambiguidade nova: se o
+            // tolerante também estiver em dúvida, mantém o exato
+            // (que já pergunta quando é genérico).
+            var contidos = sobrepoe.length === 1 && sobrepoe.every(function (e) {
+                return c.inicio <= e.inicio && e.fim <= c.fim &&
+                    (c.fim - c.inicio) > (e.fim - e.inicio);
+            });
+            if (contidos && !c.ambiguo && c.confianca >= 0.85) {
+                escolhidos = escolhidos.filter(function (e) { return sobrepoe.indexOf(e) < 0; });
+                escolhidos.push(c);
+            }
         });
         escolhidos.sort(function (a, b) { return a.inicio - b.inicio; });
         // Mesmo item repetido colado ("calabresa calabresa") conta uma vez.
@@ -22210,9 +22480,30 @@
 
     // ---------- interpretação do pedido falado/digitado ----------
     // Retorna {pizzas, bebidas, pendenteBebida, erros, entendeu}
+    // Item simples e sabor disputam o mesmo trecho ("calabresa" é
+    // sabor e rabo do X-calabresa/Dog calabresa; "xis calabresa" é
+    // item e contém o sabor). Vence confiança + nome inteiro +
+    // trecho maior: "pizza de calabresa" fica pizza, "xis
+    // calabresa" fica item, "pastel de queijo" não vira pizza.
+    function vozResolverSobreposicao(achadasBebida, saboresAchados) {
+        function pontos(a) {
+            return (a.confianca || 1) + (a.nomeInteiro ? 0.02 : 0) +
+                Math.min(a.fim - a.inicio, 40) * 0.01 - (a.ambiguo ? 0.03 : 0);
+        }
+        var bebidas = achadasBebida.slice(), sabores = saboresAchados.slice();
+        bebidas.slice().forEach(function (b) {
+            sabores.slice().forEach(function (sab) {
+                if (!(b.inicio < sab.fim && sab.inicio < b.fim)) return;
+                if (pontos(b) >= pontos(sab)) sabores = sabores.filter(function (x) { return x !== sab; });
+                else bebidas = bebidas.filter(function (x) { return x !== b; });
+            });
+        });
+        return { bebidas: bebidas, sabores: sabores };
+    }
     function vozInterpretar(frase) {
         var texto = vozNorm(frase);
-        var resultado = { pizzas: [], bebidas: [], pendenteBebida: null, erros: [], entendeu: false, endereco: '' };
+        var resultado = { pizzas: [], bebidas: [], pendenteBebida: null, erros: [], entendeu: false, endereco: '', ambiguidade: null };
+        var textoOriginal = texto;
         if (!texto) return resultado;
 
         // Endereço falado sai da frase antes de interpretar o resto:
@@ -22238,6 +22529,14 @@
         if (!bordaFalada && /\b(nao quero borda|nenhuma borda|sem borda recheada)\b/.test(texto)) {
             var sb = vozBordasAtivas().filter(function (b) { return b.id === 'sem_borda'; })[0];
             if (sb) bordaFalada = { borda: sb, inicio: texto.search(/\bnao quero borda\b/), fim: texto.search(/\bnao quero borda\b/) + 14 };
+        }
+        if (bordaFalada && bordaFalada.ambiguo) {
+            resultado.ambiguidade = {
+                opcoes: bordaFalada.ambiguo.opcoes, texto: textoOriginal,
+                inicio: bordaFalada.ambiguo.inicio, fim: bordaFalada.ambiguo.fim, etapaAntes: voz.etapa
+            };
+            resultado.entendeu = true;
+            return resultado;
         }
         if (bordaFalada) {
             borda = bordaFalada.borda; bordaDefinida = true; bordaPos = bordaFalada.inicio;
@@ -22269,8 +22568,18 @@
         // Bebidas (com tamanho). Marca sem tamanho com várias opções
         // vira pergunta de tamanho, não chute.
         var bebidasTodas = vozBebidasCardapio();
-        var achadasBebida = vozAchar(texto, bebidasTodas, vozAliasesBebida);
+        var resolvido = vozResolverSobreposicao(
+            vozAchar(texto, bebidasTodas, vozAliasesBebida),
+            vozAchar(texto, vozPizzasCardapio(), vozAliasesPizza));
+        var achadasBebida = resolvido.bebidas;
+        var saboresResolvidos = resolvido.sabores;
         var spansBebida = [];
+        var bebidaAmbigua = achadasBebida.filter(function (a) { return a.ambiguo; })[0];
+        if (bebidaAmbigua) {
+            resultado.ambiguidade = vozAmbiguidadeDe(bebidaAmbigua, textoOriginal);
+            resultado.entendeu = true;
+            return resultado;
+        }
         achadasBebida.forEach(function (a) {
             spansBebida.push([a.inicio, a.fim]);
             if (!vozItemAtivo(a.item)) {
@@ -22287,7 +22596,9 @@
         });
         if (!achadasBebida.length) {
             var marcas = {};
-            bebidasTodas.filter(vozItemAtivo).forEach(function (b) {
+            bebidasTodas.filter(function (b) {
+                return vozItemAtivo(b) && (b.categoria === 'bebidas' || b.categoria === 'suco');
+            }).forEach(function (b) {
                 var m = vozMarcaBebida(b);
                 (marcas[m] = marcas[m] || []).push(b);
             });
@@ -22295,8 +22606,9 @@
                 if (resultado.pendenteBebida) return;
                 var apelidosMarca = [marca, marca + 's'];
                 if (marca === 'coca') apelidosMarca.push('coca cola');
-                if (marca === 'guarana') apelidosMarca.push('guarana antarctica', 'guarana antartica');
                 if (marca === 'fanta') apelidosMarca.push('fanta laranja');
+                if (marca === 'agua sem gas') apelidosMarca.push('agua sem gas');
+                if (marca === 'agua com gas') apelidosMarca.push('agua com gas');
                 for (var i = 0; i < apelidosMarca.length; i++) {
                     var pos = (' ' + texto + ' ').indexOf(' ' + apelidosMarca[i] + ' ');
                     if (pos >= 0) {
@@ -22317,8 +22629,15 @@
             });
         }
 
-        // Sabores de pizza
-        var saboresAchados = vozAchar(texto, vozPizzasCardapio(), vozAliasesPizza);
+        // Sabores de pizza (já resolvidos contra item simples/bebida
+        // no mesmo trecho — ver vozResolverSobreposicao).
+        var saboresAchados = saboresResolvidos;
+        var saborAmbiguo = saboresAchados.filter(function (a) { return a.ambiguo; })[0];
+        if (saborAmbiguo) {
+            resultado.ambiguidade = vozAmbiguidadeDe(saborAmbiguo, textoOriginal);
+            resultado.entendeu = true;
+            return resultado;
+        }
         var grupos = [];
         saboresAchados.forEach(function (a) {
             if (!grupos.length) { grupos.push([a]); return; }
@@ -22351,7 +22670,8 @@
                 while ((m = re.exec(t))) achado = m[1].indexOf('grande') === 0 ? 'grande' : 'media';
                 return achado;
             }
-            var tamanho = tamanhoEm(antesSabor) || tamanhoEm(depoisSabor);
+            var tamanho = tamanhoEm(antesSabor) || tamanhoEm(depoisSabor) ||
+                tamanhoEm(texto.slice(grupo[0].inicio, grupo[grupo.length - 1].fim));
             var qty = vozQuantidadeAntes(texto, grupo[0].inicio);
             // "cinco pizzas grandes de calabresa": quantidade antes de "pizza(s)".
             // Mas "duas pizzas: uma grande... e uma média..." é só a
@@ -22406,7 +22726,7 @@
 
         if (!resultado.bebidas.length && !resultado.pendenteBebida &&
             /\b(refrigerante|refri)\b/.test(texto) && !saboresAchados.length) {
-            resultado.erros.push('Qual refrigerante você quer? Pode falar: coca, guaraná, fanta ou sprite, e o tamanho. Por exemplo: guaraná de dois litros.');
+            resultado.erros.push('Qual refrigerante você quer? Pode falar: coca, fanta, mineiro ou kuat, e o tamanho. Por exemplo: mineiro de dois litros.');
         }
 
         return resultado;
@@ -22521,6 +22841,51 @@
             vozSilencio();
         }, espera);
     }
+    // O celular oferece várias transcrições da mesma fala
+    // (maxAlternatives): cada uma é testada contra o cardápio e
+    // contra a etapa atual, e vale a que o sistema entende melhor
+    // (uma torta, outra certa -> fica a que casa). Em todas
+    // as etapas: pedido, tamanho, bebida, borda, sim/não, resumo.
+    function vozPontuarFrase(frase) {
+        var texto = vozNorm(frase);
+        if (!texto) return -99;
+        var pontos = 0;
+        try {
+            var r = vozInterpretar(frase);
+            pontos += r.pizzas.length * 10 + r.bebidas.length * 8 +
+                (r.pendenteBebida ? 6 : 0) + (r.endereco ? 5 : 0) -
+                (r.ambiguidade ? 4 : 0) - r.erros.length * 3;
+            // Nome exato do cardápio na frase desempata a favor:
+            // alternativa com o nome certo desempata a favor dela.
+            r.pizzas.forEach(function (p) {
+                p.sabores.forEach(function (s) {
+                    if (texto.indexOf(vozNorm(s.nome)) >= 0) pontos += 3;
+                });
+            });
+            r.bebidas.forEach(function (b) {
+                if (texto.indexOf(vozNorm(b.item._nomeBase || b.item.nome)) >= 0 ||
+                    texto.indexOf(vozMarcaBebida(b.item)) >= 0) pontos += 2;
+            });
+        } catch (e) {}
+        var comandos = texto.match(/\b(tira|tirar|retira|retirar|troca|trocar|muda|mudar|finalizar|finaliza|volta|desfaz|grande|media|borda|pix|dinheiro|cartao|retirada|entrega|sim|nao|metade|sem|quero|outra|mais)\b/g);
+        if (comandos) pontos += Math.min(comandos.length, 6) * 2;
+        if (voz.etapa === 'tamanho' && /\b(grandes?|grandi|grandona|medias?|meia|medja)\b/.test(texto)) pontos += 25;
+        if (voz.etapa === 'bebidaTamanho' && /\b(dois litros|litro e meio|seiscentos?|quinhentos?|lata|latinha|nata|lada|pitchula|pitula|pichula)\b/.test(texto)) pontos += 25;
+        if (voz.etapa === 'resumo' && /\b(sim|sin|nao|naum|finalizar|corrigir)\b/.test(texto)) pontos += 25;
+        if (voz.etapa === 'borda' && vozInterpretarBorda(texto, false)) pontos += 25;
+        if (voz.etapa === 'escolherAmbiguidade' && /\b(primeira|primeiro|segunda|segundo|terceira|terceiro|quarta|quarto|quinta|quinto|nenhuma|nenhum)\b/.test(texto)) pontos += 25;
+        if (/\b(pix|pis|pics|cartao|cartau|dinheiro|dinhero|retirada|entrega)\b/.test(texto)) pontos += 4;
+        return pontos;
+    }
+    function vozMelhorFrase(alternativas, padrao) {
+        var lista = (alternativas && alternativas.length) ? alternativas : [padrao || ''];
+        var melhor = lista[0] || '', melhorPontos = -Infinity;
+        lista.forEach(function (frase) {
+            var p = vozPontuarFrase(frase);
+            if (p > melhorPontos) { melhorPontos = p; melhor = frase; }
+        });
+        return (melhor || '').trim();
+    }
     function vozOuvir() {
         if (!voz.aberto || voz.ouvindo) return;
         // Não abrir o microfone enquanto o site ainda está falando.
@@ -22542,7 +22907,9 @@
         rec.lang = 'pt-BR';
         rec.interimResults = true;
         rec.continuous = true; // fica ouvindo com paciência, sem cortar a frase
-        rec.maxAlternatives = 1;
+        // Pega todas as transcrições e fica com a que o sistema
+        // entende melhor (vozMelhorFrase), não só a primeira.
+        rec.maxAlternatives = 10;
         voz.respondeuNestaEscuta = false;
         voz.pararEscutaDeProposito = false;
         voz.aguardandoResposta = true;
@@ -22557,8 +22924,24 @@
             var parcial = '';
             for (var i = ev.resultIndex; i < ev.results.length; i++) {
                 var r = ev.results[i];
-                if (r.isFinal) voz.transcricaoAcumulada = (voz.transcricaoAcumulada + ' ' + r[0].transcript).trim();
-                else parcial += r[0].transcript;
+                if (r.isFinal) {
+                    var alts = [];
+                    for (var a = 0; a < r.length && a < 10; a++) {
+                        if (r[a] && r[a].transcript) alts.push(r[a].transcript.trim());
+                    }
+                    if (!alts.length) alts = [''];
+                    var bases = (voz.alternativasFrase && voz.alternativasFrase.length)
+                        ? voz.alternativasFrase : [''];
+                    var novas = [];
+                    bases.forEach(function (base) {
+                        alts.forEach(function (alt) {
+                            var cand = (base + ' ' + alt).trim();
+                            if (cand && novas.indexOf(cand) < 0) novas.push(cand);
+                        });
+                    });
+                    voz.alternativasFrase = novas.slice(0, 20);
+                    voz.transcricaoAcumulada = voz.alternativasFrase[0] || '';
+                } else parcial += r[0].transcript;
             }
             // Pessoa falando: prorroga o prazo (não corta no meio da frase).
             voz.ouvindoAte = Date.now() + 30000;
@@ -22572,13 +22955,14 @@
                 if (voz.timerResposta) clearTimeout(voz.timerResposta);
                 voz.timerResposta = setTimeout(function () {
                     if (geracao !== voz.escutaGeracao || !voz.aberto) return;
-                    var frase = voz.transcricaoAcumulada.trim();
+                    var frase = vozMelhorFrase(voz.alternativasFrase, voz.transcricaoAcumulada);
                     voz.transcricaoAcumulada = '';
+                    voz.alternativasFrase = [];
                     voz.respondeuNestaEscuta = true;
                     voz.aguardandoResposta = false;
                     vozPararEscuta();
                     if (frase) vozResponder(frase);
-                }, parcial ? 2200 : 1600);
+                }, parcial ? 1500 : 1000);
             }
         };
         rec.onerror = function (ev) {
@@ -22616,6 +23000,37 @@
         };
         try { rec.start(); } catch (e) { voz.ouvindo = false; vozAtualizarOuvindo(); }
     }
+    // Silêncio/ruído ou frase não entendida: além de pedir para
+    // repetir UMA vez, mostra as mais pedidas em botões grandes
+    // tocáveis + falar de novo — ninguém fica preso no microfone.
+    function vozMostrarMaisPedidas() {
+        if (voz.etapa !== 'pedido' && voz.etapa !== 'mais') return false;
+        var campeas = [];
+        try {
+            if (typeof vendaCampeas === 'function') campeas = vendaCampeas() || [];
+        } catch (e) {}
+        if (!campeas.length) {
+            var preferidas = ['calabresa', 'portuguesa', 'mussarela', 'frango com catupiry', 'super 10', 'bacon'];
+            campeas = vozPizzasCardapio().filter(vozItemAtivo).slice().sort(function (a, b) {
+                var pa = preferidas.indexOf(vozNorm(a.nome)), pb = preferidas.indexOf(vozNorm(b.nome));
+                return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+            });
+        }
+        campeas = campeas.filter(vozItemAtivo).slice(0, 4);
+        if (!campeas.length) return false;
+        voz.opcoesSilencio = campeas;
+        var el = document.getElementById('vozOpcoes');
+        if (!el) return false;
+        el.innerHTML = vozOpcoesHtml(campeas.map(function (item, i) {
+            return { rotulo: '🍕 Grande de ' + item.nome, onclick: 'vozEscolherSilencio(' + i + ')' };
+        }).concat([{ rotulo: '🎙️ Falar de novo', onclick: 'vozOuvirManual()' }]));
+        return true;
+    }
+    window.vozEscolherSilencio = function (i) {
+        var item = (voz.opcoesSilencio || [])[i];
+        if (!item) return;
+        vozResponder('uma pizza grande de ' + vozNorm(item.nome));
+    };
     function vozSilencio() {
         // Silêncio longo: NUNCA repetir a saudação/pergunta. No máximo UMA
         // frase curta por etapa; depois, só botões/campo, sem falar de novo.
@@ -22635,6 +23050,7 @@
                 confirmarTelefone: 'Fale sim ou não.',
                 confirmarSugestao: 'Fale sim ou não.',
                 resumo: 'Fale sim ou não.' }[voz.etapa] || 'Pode falar seu pedido.';
+            vozMostrarMaisPedidas();
             vozFalar(curta, true, false, true);
         } else {
             voz.ouvindoAte = 0;
@@ -23000,7 +23416,13 @@
             qty = vozQtdValor(mQ[1]);
             break;
         }
+        var resolvidoRem = vozResolverSobreposicao(bebidasAchadas, saboresAchados);
+        bebidasAchadas = resolvidoRem.bebidas;
+        saboresAchados = resolvidoRem.sabores;
+        var ambiguoRem = saboresAchados.filter(function (a) { return a.ambiguo; })[0] ||
+            bebidasAchadas.filter(function (a) { return a.ambiguo; })[0];
         return {
+            ambiguidade: ambiguoRem ? vozAmbiguidadeDe(ambiguoRem, texto) : null,
             texto: texto, sabores: sabores, marca: marca, tamanhoBebida: tamanhoBebida,
             tamanho: tamanho, bordaNome: bordaNome, semBorda: semBorda, comBorda: comBorda,
             ultimo: ultimo, todas: todas && temCriterioItem, esvaziar: esvaziar,
@@ -23042,6 +23464,7 @@
     function vozExecutarRemocao(frase) {
         var crit = vozCriterioRemocao(frase);
         if (!crit) return false;
+        if (crit.ambiguidade) { vozPerguntarAmbiguidade(crit.ambiguidade); return true; }
         var entradas = vozEntradasRemocao();
         if (!entradas.length) {
             vozEtapaPedido('A comanda já está vazia, não tem nada para retirar. Pode falar o pedido.');
@@ -23208,7 +23631,7 @@
         voz.etapa = 'bebidaTamanho';
         voz.avisouSilencio = false; voz.reiniciosEscuta = 0;
         var pend = voz.pendenteBebida;
-        var rotuloTam = { '2l': '🧴 2 litros', '1,5l': '🧴 1 litro e meio', '600ml': '🥤 600 ml', 'lata': '🥫 Lata' };
+        var rotuloTam = { '2l': '🧴 2 litros', '1,5l': '🧴 1 litro e meio', '600ml': '🥤 600 ml', '500ml': '🥤 500 ml', 'lata': '🥫 Lata', 'pitchula': '🥤 Pitchula' };
         document.getElementById('vozOpcoes').innerHTML = vozOpcoesHtml(pend.opcoes.map(function (item, i) {
             return {
                 rotulo: (rotuloTam[vozTamanhoBebida(item)] || item.nome) + ' — ' + vozDinheiro(item.preco),
@@ -23217,7 +23640,7 @@
         }));
         vozMostrarResumo(voz.pizzas.length ? vozResumoTexto(false) : '');
         var tamanhosFalados = pend.opcoes.map(function (item) {
-            return { '2l': 'dois litros', '1,5l': 'um litro e meio', '600ml': 'seiscentos ml', 'lata': 'lata' }[vozTamanhoBebida(item)] || item.nome;
+            return { '2l': 'dois litros', '1,5l': 'um litro e meio', '600ml': 'seiscentos ml', '500ml': 'quinhentos ml', 'lata': 'lata', 'pitchula': 'pitchula' }[vozTamanhoBebida(item)] || item.nome;
         }).join(', ');
         vozFalar('Qual tamanho? Pode falar: ' + tamanhosFalados + '.', true);
     }
@@ -23664,6 +24087,8 @@
             !vozSaboresNaFrase(texto).length) return false;
         var pizzas = vozEntradasPizza().filter(function (e) { return !vozEhCombo(e); });
         var achados = vozSaboresNaFrase(texto);
+        var achadoAmbiguo = achados.filter(function (a) { return a.ambiguo; })[0];
+        if (achadoAmbiguo) { vozPerguntarAmbiguidade(vozAmbiguidadeDe(achadoAmbiguo, texto)); return true; }
         var sai = null, entra = null;
         var mLugar = texto.match(/\bno lugar d[aeo]\s+(.+)$/);
         var mVez = texto.match(/\bem vez d[aeo]\s+(.+?)(?:\bquero\b|$)/);
@@ -23749,6 +24174,8 @@
             if (vozExecutarTrocaSabor('troca ' + texto, frase)) return;
         }
         var achados = vozSaboresNaFrase(texto);
+        var achadoAmbiguoResp = achados.filter(function (a) { return a.ambiguo; })[0];
+        if (achadoAmbiguoResp) { vozPerguntarAmbiguidade(vozAmbiguidadeDe(achadoAmbiguoResp, 'troca ' + texto)); return; }
         if (!achados.length) {
             var parecido = vozSaborParecido(texto.split(' ').pop());
             vozFalar(parecido
@@ -23898,6 +24325,13 @@
         if (/\b(uma?|outra|mais)\s+(pizza\s+)?(grande|media)\b/.test(texto) && vozSaboresNaFrase(texto).length &&
             !/\b(troca|muda|tira|remove)\b/.test(texto)) return false;
         var bordaFalada = vozInterpretarBorda(texto, false);
+        if (bordaFalada && bordaFalada.ambiguo) {
+            vozPerguntarAmbiguidade({
+                opcoes: bordaFalada.ambiguo.opcoes, texto: texto,
+                inicio: bordaFalada.ambiguo.inicio, fim: bordaFalada.ambiguo.fim, etapaAntes: voz.etapa
+            });
+            return true;
+        }
         if (!bordaFalada && /\b(tira|tirar|remove|remover|nao quero|nenhuma)\b[^]*\bborda\b/.test(texto)) {
             var sbEd = vozBordasAtivas().filter(function (b) { return b.id === 'sem_borda'; })[0];
             if (sbEd) bordaFalada = { borda: sbEd, inicio: 0, fim: texto.length };
@@ -24106,9 +24540,9 @@
             return true;
         }
         var pag = null;
-        if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\bpix\b/.test(texto) || /^no pix\b/.test(texto)) pag = 'pix';
-        else if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\bcartao\b/.test(texto) || /^no cartao\b/.test(texto)) pag = 'cartao';
-        else if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\bdinheiro\b/.test(texto) || /^em dinheiro\b/.test(texto)) pag = 'dinheiro';
+        if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\b(pix|pis|pics)\b/.test(texto) || /^no pix\b/.test(texto)) pag = 'pix';
+        else if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\b(cartao|cartau)\b/.test(texto) || /^no cartao\b/.test(texto)) pag = 'cartao';
+        else if (/\b(pagar|pagamento|pago|troca|muda)\b[^]*\b(dinheiro|dinhero)\b/.test(texto) || /^em dinheiro\b/.test(texto)) pag = 'dinheiro';
         if (pag) {
             voz.pagamento = pag;
             vozDepoisEdicao('Anotei: pagamento no ' + ({ pix: 'Pix', cartao: 'cartão', dinheiro: 'dinheiro' }[pag]) + '.');
@@ -24187,15 +24621,81 @@
 
     // ---------- resposta falada/digitada por etapa ----------
     function vozEhSim(texto) {
-        return /\b(sim|pode|finalizar|finaliza|isso|só isso|so isso|pronto|ok|quero finalizar|confirmo)\b/.test(vozNorm(texto));
+        return /\b(sim|sin|pode|podi|finalizar|finaliza|isso|só isso|so isso|pronto|ok|quero finalizar|confirmo)\b/.test(vozNorm(texto));
     }
     function vozEhNao(texto) {
-        return /\b(nao|corrigir|corrige|errado|mudar|volta)\b/.test(vozNorm(texto));
+        return /\b(nao|naum|nunca|corrigir|corrige|errado|mudar|volta)\b/.test(vozNorm(texto));
+    }
+    // Dúvida entre dois sabores/itens parecidos: pergunta com opções
+    // numeradas (voz e botão) e retoma a frase original com o nome
+    // escolhido no lugar do trecho duvidoso. Nunca chuta em silêncio.
+    function vozPerguntarAmbiguidade(amb) {
+        voz.pendenteEdicao = { ambiguidade: amb };
+        voz.etapa = 'escolherAmbiguidade';
+        voz.avisouSilencio = false; voz.reiniciosEscuta = 0;
+        var ordinais = ['primeira', 'segunda', 'terceira', 'quarta', 'quinta'];
+        function rotuloAmb(item) {
+            var iguais = amb.opcoes.filter(function (o) { return o.nome === item.nome; }).length > 1;
+            if (!iguais || !item.categoria) return item.nome;
+            var cat = item.categoria;
+            try { cat = categoriaInfoSuper10(item.categoria).rotulo; } catch (e) {}
+            return item.nome + ' (' + cat + ')';
+        }
+        document.getElementById('vozOpcoes').innerHTML = vozOpcoesHtml(amb.opcoes.map(function (item, i) {
+            return { rotulo: (i + 1) + ' — ' + rotuloAmb(item), onclick: 'vozEscolherAmbiguidade(' + i + ')' };
+        }).concat([{ rotulo: '❌ Nenhuma dessas', onclick: 'vozCancelarAmbiguidade()' }]));
+        vozFalar('Você quis dizer ' + amb.opcoes.map(function (item, i) {
+            return (i + 1) + ', ' + rotuloAmb(item);
+        }).join(', ou ') + '? Fale ' + amb.opcoes.map(function (_, i) { return ordinais[i]; }).join(' ou ') +
+            ', ou toque no botão.', true);
+    }
+    window.vozEscolherAmbiguidade = function (i) {
+        if (!voz.pendenteEdicao || !voz.pendenteEdicao.ambiguidade) return;
+        var amb = voz.pendenteEdicao.ambiguidade;
+        var item = amb.opcoes[i];
+        voz.pendenteEdicao = null;
+        if (!item) return;
+        var frase = amb.texto.slice(0, amb.inicio) + vozNorm(item.nome) + amb.texto.slice(amb.fim);
+        voz.etapa = amb.etapaAntes || 'pedido';
+        vozResponder(frase);
+    };
+    window.vozCancelarAmbiguidade = function () {
+        voz.pendenteEdicao = null;
+        vozEtapaPedido('Tá bom. Pode falar o pedido de novo, por favor?');
+    };
+    function vozAmbiguidadeDe(achado, texto) {
+        if (!achado || !achado.ambiguo || achado.ambiguo.length < 2) return null;
+        return {
+            opcoes: achado.ambiguo.slice(0, 5), texto: texto,
+            inicio: achado.inicio, fim: achado.fim, etapaAntes: voz.etapa
+        };
     }
     function vozResponder(frase) {
         var texto = vozNorm(frase);
         if (!texto) { vozSilencio(); return; }
         voz.avisouSilencio = false; voz.reiniciosEscuta = 0;
+
+        if (voz.etapa === 'escolherAmbiguidade' && voz.pendenteEdicao && voz.pendenteEdicao.ambiguidade) {
+            if (/nenhuma|nenhum|cancela|deixa/.test(texto)) { vozCancelarAmbiguidade(); return; }
+            var ordinaisAmb = { primeira: 0, primeiro: 0, segunda: 1, segundo: 1, terceira: 2, terceiro: 2, quarta: 3, quarto: 3, quinta: 4, quinto: 4 };
+            var escolhaAmb = null;
+            Object.keys(ordinaisAmb).forEach(function (k) {
+                if (new RegExp('\\b' + k + '\\b').test(texto)) escolhaAmb = ordinaisAmb[k];
+            });
+            if (escolhaAmb === null && /^\s*[1-5]\s*$/.test(texto)) escolhaAmb = parseInt(texto, 10) - 1;
+            if (escolhaAmb === null) {
+                var opcoesAmb = voz.pendenteEdicao.ambiguidade.opcoes;
+                opcoesAmb.forEach(function (item, i) {
+                    if (texto.indexOf(vozNorm(item.nome)) >= 0) escolhaAmb = i;
+                });
+            }
+            if (escolhaAmb !== null && voz.pendenteEdicao.ambiguidade.opcoes[escolhaAmb]) {
+                vozEscolherAmbiguidade(escolhaAmb);
+                return;
+            }
+            vozFalar('Não entendi qual. Fale primeira ou segunda, ou toque no botão.', true);
+            return;
+        }
 
         // Retirada por voz tem prioridade em qualquer etapa (inclusive
         // resumo/borda): "tira a calabresa grande" nunca vira outra coisa.
@@ -24399,17 +24899,19 @@
             return;
         }
         if (voz.etapa === 'tamanho') {
-            if (/\bgrandes?\b/.test(texto)) { vozEscolherTamanho('grande'); return; }
-            if (/\bmedias?\b/.test(texto)) { vozEscolherTamanho('media'); return; }
+            if (/\b(grandes?|grandi|grandona)\b/.test(texto)) { vozEscolherTamanho('grande'); return; }
+            if (/\b(medias?|meia|medja)\b/.test(texto)) { vozEscolherTamanho('media'); return; }
             vozFalar('Não entendi o tamanho. Fale: média ou grande.', true);
             return;
         }
         if (voz.etapa === 'bebidaTamanho' && voz.pendenteBebida) {
             var tam = null;
-            if (/dois litros|2 litros|2l/.test(texto)) tam = '2l';
+            if (/dois litros?|2 litros?|2l/.test(texto)) tam = '2l';
             else if (/litro e meio|1,5|1 5/.test(texto)) tam = '1,5l';
-            else if (/600|seiscentos/.test(texto)) tam = '600ml';
-            else if (/lata|latinha/.test(texto)) tam = 'lata';
+            else if (/600|seiscentos?/.test(texto)) tam = '600ml';
+            else if (/500|quinhentos?/.test(texto)) tam = '500ml';
+            else if (/pitchula|pitula|pichula|250/.test(texto)) tam = 'pitchula';
+            else if (/lata|latinha|nata|lada/.test(texto)) tam = 'lata';
             var idx = -1;
             voz.pendenteBebida.opcoes.forEach(function (item, i) {
                 if (vozTamanhoBebida(item) === tam) idx = i;
@@ -24419,8 +24921,15 @@
             return;
         }
         if (voz.etapa === 'borda') {
-            if (/\bsem borda\b|\bnao\b|\bnenhuma\b/.test(texto)) { vozEscolherBorda('sem_borda'); return; }
+            if (/\bsem borda\b|\bnao\b|\bnaum\b|\bnenhuma\b/.test(texto)) { vozEscolherBorda('sem_borda'); return; }
             var bordaResp = vozInterpretarBorda(texto, false);
+            if (bordaResp && bordaResp.ambiguo) {
+                vozPerguntarAmbiguidade({
+                    opcoes: bordaResp.ambiguo.opcoes, texto: texto,
+                    inicio: bordaResp.ambiguo.inicio, fim: bordaResp.ambiguo.fim, etapaAntes: voz.etapa
+                });
+                return;
+            }
             if (bordaResp && bordaResp.borda && bordaResp.borda.id !== 'sem_borda') {
                 var pSemBorda = vozPizzaSemBorda();
                 if (pSemBorda) { pSemBorda.borda = bordaResp.borda; pSemBorda.bordaDefinida = true; }
@@ -24433,7 +24942,7 @@
         }
         if (voz.etapa === 'mais') {
             if (/\b(finalizar|finaliza|so isso|só isso|pronto|nao quero mais|nada mais)\b/.test(texto) ||
-                (vozEhSim(texto) && !/pizza|guarana|coca|fanta|sprite|bebida/.test(texto))) {
+                (vozEhSim(texto) && !/pizza|coca|fanta|mineiro|kuat|bebida/.test(texto))) {
                 vozEtapaResumo();
                 return;
             }
@@ -24473,6 +24982,7 @@
 
         // Etapas 'pedido' e 'mais': interpreta a frase inteira.
         var r = vozInterpretar(frase);
+        if (r.ambiguidade) { vozPerguntarAmbiguidade(r.ambiguidade); return; }
         if (r.erros.length && !r.pizzas.length && !r.bebidas.length && !r.pendenteBebida) {
             vozFalar(r.erros[0] + ' Pode falar de novo?', true);
             return;
@@ -24494,7 +25004,8 @@
                 vozFalar('Não achei esse sabor. Você quis dizer ' + parecidoResp.nome + '? Fale sim ou não.', true);
                 return;
             }
-            vozFalar('Não entendi. Pode falar assim, por exemplo: uma pizza grande metade calabresa, metade portuguesa. Ou: um guaraná de dois litros.', true);
+            vozMostrarMaisPedidas();
+            vozFalar('Não entendi. Pode falar assim, por exemplo: uma pizza grande metade calabresa, metade portuguesa. Ou: um mineiro de dois litros.', true);
             return;
         }
         if (r.endereco) { voz.endereco = r.endereco; voz.tipoEntrega = 'delivery'; }
@@ -24723,6 +25234,19 @@
         extrairEndereco: function (f) { return vozExtrairEndereco(vozNorm(f)); },
         interpretarBorda: function (f, exigir) { return vozInterpretarBorda(vozNorm(f), exigir !== false); },
         formatarEndereco: function (f) { return vozFormatarEndereco(vozNorm(f)); },
+        atualizarDados: vozPDVAtualizarDados,
+        melhorFrase: vozMelhorFrase,
+        pontuarFrase: vozPontuarFrase,
+        fon: vozFon,
+        similaridade: vozSimilaridade,
+        achar: vozAchar,
+        aliasesPizza: vozAliasesPizza,
+        aliasesBebida: vozAliasesBebida,
+        aliasesBorda: vozAliasesBorda,
+        pizzasCardapio: vozPizzasCardapio,
+        bebidasCardapio: vozBebidasCardapio,
+        bordasAtivas: vozBordasAtivas,
+        mostrarMaisPedidas: vozMostrarMaisPedidas,
         abrir: function () { return window.vozAbrir(); },
         finalizar: function () { return window.vozFinalizar(); }
     };
