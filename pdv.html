@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-15c-guardiao-silencioso -->
+<!-- PDV-VERSAO: 2026-12-15d-atacadoes -->
 <html lang="pt-BR">
 <head>
 <script>/*GUARDIAO-V2-SILENCIOSO sistema=super10-pdv*/
@@ -4236,7 +4236,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12c — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12d — senha de acesso</div>
         </div>
     </div>
 
@@ -4250,7 +4250,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-15c-guardiao-silencioso';
+        var VERSAO_ATUAL = '2026-12-15d-atacadoes';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4272,7 +4272,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 15/12c — senha de acesso';
+            if (linha) linha.textContent = 'Versão 15/12d — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -5316,6 +5316,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 <button class="tab" onclick="showConfigTab('promocoes')">Promoções</button>
                 <button class="tab" onclick="showConfigTab('visitas')">📊 Visitas</button>
                 <button class="tab" onclick="showConfigTab('balcao')">🖼️ Balcão</button>
+                <button class="tab" onclick="showConfigTab('atacadoes')">🏪 Atacadões</button>
             </div>
             
             <!-- Tab Geral -->
@@ -5882,6 +5883,27 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                         <div id="balcaoCartazEscala" style="transform-origin:top left;"></div>
                     </div>
                     <p style="color: var(--text-muted); font-size: 12px; margin-top: 10px;">O QR code do cartaz leva o cliente direto para o site de pedidos. Para imprimir em folha A4, use Baixar PDF ou Imprimir e escolha papel A4, sem margens.</p>
+                </div>
+            </div>
+        <!-- Tab Atacadões (panfletos oficiais Luziânia até Recanto das Emas) -->
+            <div class="tab-content" id="tab-atacadoes">
+                <div class="settings-section">
+                    <div class="settings-title">🏪 Atacadões — panfletos de ofertas</div>
+                    <div id="atacadoesListaPDV">
+                        <div id="atacadoesResumoPDV" style="margin:6px 0 18px;"></div>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-top: -6px;">Toque num atacadão de Luziânia e do caminho até o Recanto das Emas para ver o panfleto de ofertas atualizado, direto do site oficial da loja.</p>
+                        <div id="atacadoesCardsPDV"></div>
+                    </div>
+                    <div id="atacadoesViewerPDV" style="display:none;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+                            <button type="button" class="btn-primary" style="width:auto;padding:12px 18px;font-size:15px;" onclick="voltarAtacadoesPDV()">⬅️ Voltar para a lista</button>
+                            <a id="atacadoesAbrirSitePDV" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;font-size:15px;border-radius:10px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);font-weight:700;text-decoration:none;">🌐 Abrir no site</a>
+                        </div>
+                        <div id="atacadoesViewerTituloPDV" style="font-size:17px;font-weight:800;margin:6px 0;"></div>
+                        <p id="atacadoesViewerDicaPDV" style="color: var(--text-muted); font-size: 13px; margin: 4px 0 10px;"></p>
+                        <iframe id="atacadoesFramePDV" title="Panfleto de ofertas" style="width:100%;height:75vh;border:1px solid var(--surface-light);border-radius:12px;background:#fff;" loading="lazy"></iframe>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-top: 10px;">Se o panfleto não aparecer aqui dentro, toque em <strong>🌐 Abrir no site</strong> que ele abre direto na página oficial da loja, sempre atualizado.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -10025,7 +10047,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 // não depende de Firebase, saveData nem do state.
                 try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
             }
-            if (!ok) { mostrarErro('Senha incorreta (versão 15/12c). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 15/12d). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -10035,7 +10057,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             try { iniciarFirebasePDV(); } catch (e) {}
             } catch (e) {
                 try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
-                mostrarErro('Algo falhou ao entrar (versão 15/12c). Feche e abra o PDV e tente de novo.');
+                mostrarErro('Algo falhou ao entrar (versão 15/12d). Feche e abra o PDV e tente de novo.');
             }
         }
 
@@ -12528,7 +12550,403 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             if (tabName === 'promocoes') { preencherConfigSuper10(); try { renderSimuladorCupomPDV(true); } catch (e) {} try { carregarCreditosConvitePDV(false); } catch (e) {} }
             if (tabName === 'visitas') { try { carregarEstatisticasVisitasPDV(); } catch (e) {} }
             if (tabName === 'balcao') { try { balcaoRender(); } catch (e) {} }
+            if (tabName === 'atacadoes') { try { renderAtacadoesPDV(); } catch (e) {} }
             if (tabName === 'seguranca') { try { renderMotoboysConfig(); } catch (e) {} }
+        }
+
+// ==========================================
+        // ATACADÕES (Config > 🏪 Atacadões)
+        // Panfletos oficiais do trajeto Luziânia até o Recanto
+        // das Emas, sempre direto do site de cada loja.
+        // ==========================================
+        var ATACADOES_PDV = [
+            { nome: 'Costa Atacadão', cidade: 'Luziânia — GO', url: 'https://costaatacadao.com.br/ofertas/', dica: 'No site do Costa, toque na aba Luziânia–GO para ver o panfleto dessa loja.' },
+            { nome: 'Atacadão Dia a Dia', cidade: 'Luziânia — Parque Estrela Dalva II', url: 'https://ofertas.diaadiaatacadista.com.br/ofertas/df/luziania', dica: '' },
+            { nome: 'Costa Atacadão', cidade: 'Valparaíso de Goiás — BR-040', url: 'https://costaatacadao.com.br/ofertas/', dica: 'No site do Costa, toque na aba Valparaíso–GO para ver o panfleto dessa loja.' },
+            { nome: 'Assaí Atacadista', cidade: 'Valparaíso de Goiás — BR-040, Parque Rio Branco', url: 'https://www.assai.com.br/ofertas/goias/assai-valparaiso', dica: '' },
+            { nome: 'Fort Atacadista', cidade: 'Valparaíso de Goiás — Jardim Oriente, BR-040', url: 'https://fortatacadista.com.br/encartes/go/valparaiso-de-goias/valparaiso-66', dica: '' },
+            { nome: 'Super Adega Atacadista', cidade: 'Valparaíso de Goiás — BR-040', url: 'https://www.atacadistasuperadega.com.br/', dica: 'As ofertas atuais aparecem logo na página inicial do site.' },
+            { nome: 'Atacadão', cidade: 'Valparaíso de Goiás — BR-040', url: 'https://www.atacadao.com.br/loja/val-paraiso', dica: 'Página oficial da loja Valparaíso no site do Atacadão.' },
+            { nome: 'Costa Atacadão', cidade: 'Santa Maria — DF', url: 'https://costaatacadao.com.br/ofertas/', dica: 'No site do Costa, toque na aba do Distrito Federal para ver o panfleto das lojas do DF.' },
+            { nome: 'Atacadão Dia a Dia', cidade: 'Gama — Setor Leste, perto do Bezerrão', url: 'https://ofertas.diaadiaatacadista.com.br/ofertas/df/gama', dica: '' },
+            { nome: 'Atacadão', cidade: 'Gama — DF', url: 'https://www.atacadao.com.br/loja/gama', dica: 'Página oficial da loja Gama no site do Atacadão.' },
+            { nome: 'Atacadão Dia a Dia', cidade: 'Riacho Fundo I — DF', url: 'https://ofertas.diaadiaatacadista.com.br/ofertas/df/riacho-fundo-i', dica: '' },
+            { nome: 'Atacadão Dia a Dia', cidade: 'Recanto das Emas — Quadra 206', url: 'https://ofertas.diaadiaatacadista.com.br/ofertas/df/recanto-das-emas', dica: '' },
+            { nome: 'Atacadão', cidade: 'Recanto das Emas — DF', url: 'https://www.atacadao.com.br/loja/recanto-das-emas', dica: 'Página oficial da loja Recanto das Emas no site do Atacadão.' }
+        ];
+
+        // RESUMO AUTOMÁTICO de preços dos ingredientes (nó atacadoes/resumo,
+        // atualizado todo dia de manhã pela Muse lendo os encartes oficiais)
+        var ATACADOES_RESUMO_EMBUTIDO = {"atualizadoEm": "2026-12-15T11:45:00-03:00", "data": "15/12/2026", "maisBaratos": [{"ingrediente": "Mussarela peça", "preco": "R$ 28,99/kg", "loja": "Costa Luziânia/Valparaíso"}, {"ingrediente": "Calabresa", "preco": "R$ 18,45/kg (pct 2kg)", "loja": "Assaí Valparaíso — Costa DF R$ 18,99/kg"}, {"ingrediente": "Presunto", "preco": "R$ 19,99/kg", "loja": "Costa"}, {"ingrediente": "Bacon", "preco": "R$ 21,90/kg", "loja": "Assaí Valparaíso"}, {"ingrediente": "Frango inteiro", "preco": "R$ 7,69/kg", "loja": "Assaí Valparaíso"}, {"ingrediente": "Filé de peito", "preco": "R$ 13,99/kg", "loja": "Costa DF"}, {"ingrediente": "Requeijão 1,4kg", "preco": "R$ 9,99", "loja": "Costa Luziânia/Valparaíso"}, {"ingrediente": "Farinha 5kg", "preco": "R$ 18,90", "loja": "Assaí Valparaíso"}, {"ingrediente": "Farinha 25kg", "preco": "R$ 85,89", "loja": "Costa DF"}, {"ingrediente": "Molho de tomate 1,7kg", "preco": "R$ 9,99", "loja": "Costa"}, {"ingrediente": "Azeitona 2kg", "preco": "R$ 29,99", "loja": "Costa DF"}, {"ingrediente": "Ovos c/30", "preco": "R$ 13,99 (até 16/12)", "loja": "Costa"}, {"ingrediente": "Chocolate cobertura 1kg", "preco": "R$ 23,99", "loja": "Costa"}, {"ingrediente": "Leite condensado 395g", "preco": "R$ 5,79", "loja": "Costa DF"}, {"ingrediente": "Banana", "preco": "R$ 2,89/kg (até 16/12)", "loja": "Costa"}, {"ingrediente": "Óleo 900ml", "preco": "R$ 6,79", "loja": "Assaí Valparaíso"}, {"ingrediente": "Coca lata 220ml", "preco": "R$ 2,59", "loja": "Costa DF"}, {"ingrediente": "Guaraná lata 269ml", "preco": "R$ 1,99", "loja": "Assaí Valparaíso"}, {"ingrediente": "Água sem gás 500ml", "preco": "R$ 1,29", "loja": "Costa DF"}], "porMercado": [{"loja": "Costa Luziânia/Valparaíso", "itens": "mussarela, requeijão, molho, ovos, banana"}, {"loja": "Costa DF", "itens": "calabresa, filé de peito, farinha 25kg, Coca, água, azeitona"}, {"loja": "Assaí Valparaíso", "itens": "óleo, frango, farinha 5kg, guaraná, bacon, calabresa"}, {"loja": "Dia a Dia", "itens": "nada de ingrediente no encarte de hoje"}], "naoConsta": "catupiry, cheddar, orégano, cebola, pimentão, tomate, fermento, água com gás"};
+        function escAtacPDV(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+        // MAPA da loja: resolve pelo nome que vem no resumo (nó atacadoes/resumo
+        // continua igual). Loja nova sem cadastro gera busca pelo próprio nome.
+        function urlMapaAtacPDV(busca) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(busca); }
+        function mapasAtacadoesPDV(texto) {
+            var original = String(texto == null ? '' : texto).trim();
+            var t = original.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            var COSTA_LUZ = { rotulo: 'Costa Luziânia', url: urlMapaAtacPDV('Costa Atacadão Av. Alfredo Nasser Parque Estrela Dalva I Luziânia GO') };
+            var COSTA_VAL = { rotulo: 'Costa Valparaíso', url: urlMapaAtacPDV('Costa Atacadão BR-040 Km 02 Parque Rio Branco Valparaíso de Goiás GO') };
+            // Mesmo preço nas duas lojas do Costa: oferece o mapa das duas.
+            if (/costa/.test(t) && t.indexOf('luziania') > -1 && t.indexOf('valparaiso') > -1 && t.indexOf('/') > -1) return [COSTA_LUZ, COSTA_VAL];
+            var regras = [
+                [/assai/, { rotulo: 'Assaí Valparaíso', url: urlMapaAtacPDV('Assaí Atacadista Rodovia BR-040 Parque Rio Branco Valparaíso de Goiás GO') }],
+                [/costa.*santa maria|costa\s+df\b/, { rotulo: 'Costa Santa Maria — DF', url: urlMapaAtacPDV('Costa Atacadão Santa Maria DF') }],
+                [/costa.*luziania/, COSTA_LUZ],
+                [/costa.*valparaiso/, COSTA_VAL],
+                [/fort/, { rotulo: 'Fort Valparaíso', url: urlMapaAtacPDV('Fort Atacadista Rua I Jardim Oriente Valparaíso de Goiás GO') }],
+                [/super adega/, { rotulo: 'Super Adega Valparaíso', url: urlMapaAtacPDV('Super Adega Atacadista BR-040 Rua Três Valparaíso de Goiás GO') }],
+                [/dia a dia.*luziania/, { rotulo: 'Dia a Dia Luziânia', url: urlMapaAtacPDV('Atacadão Dia a Dia Parque Estrela Dalva II Luziânia GO') }],
+                [/dia a dia.*gama/, { rotulo: 'Dia a Dia Gama', url: urlMapaAtacPDV('Atacadão Dia a Dia Setor Leste Gama DF') }],
+                [/dia a dia.*riacho/, { rotulo: 'Dia a Dia Riacho Fundo I', url: urlMapaAtacPDV('Atacadão Dia a Dia Riacho Fundo I DF') }],
+                [/dia a dia.*recanto/, { rotulo: 'Dia a Dia Recanto das Emas', url: urlMapaAtacPDV('Atacadão Dia a Dia Quadra 206 Recanto das Emas DF') }],
+                [/dia a dia/, { rotulo: 'Dia a Dia Recanto das Emas', url: urlMapaAtacPDV('Atacadão Dia a Dia Quadra 206 Recanto das Emas DF') }],
+                [/atacadao\s+(de\s+)?valparaiso/, { rotulo: 'Atacadão Valparaíso', url: urlMapaAtacPDV('Atacadão Rodovia BR-040 Valparaíso de Goiás GO') }],
+                [/atacadao\s+(de\s+)?gama/, { rotulo: 'Atacadão Gama', url: urlMapaAtacPDV('Atacadão Gama DF') }],
+                [/atacadao\s+(de\s+)?recanto/, { rotulo: 'Atacadão Recanto das Emas', url: urlMapaAtacPDV('Atacadão Recanto das Emas DF') }],
+                [/costa/, COSTA_VAL],
+                [/atacadao(?!\s+dia)/, { rotulo: 'Atacadão Valparaíso', url: urlMapaAtacPDV('Atacadão Rodovia BR-040 Valparaíso de Goiás GO') }]
+            ];
+            // Vale a loja citada primeiro no texto (ex.: "Assaí Valparaíso — Costa DF R$...").
+            var melhor = null;
+            regras.forEach(function (r) {
+                var m = t.match(r[0]);
+                if (!m) return;
+                if (!melhor || m.index < melhor.idx || (m.index === melhor.idx && r[0].source.length > melhor.tam)) {
+                    melhor = { idx: m.index, tam: r[0].source.length, mapa: r[1] };
+                }
+            });
+            if (melhor) return [melhor.mapa];
+            var busca = original.split(/\s+[—–-]\s+|R\$/)[0].trim();
+            if (!busca) busca = 'atacadão Recanto das Emas DF';
+            return [{ rotulo: busca, url: urlMapaAtacPDV(busca) }];
+        }
+
+        // ROTA DE COMPRAS: paradas = mercados mais baratos do resumo do dia,
+        // sem repetir loja, na ordem do trajeto Luziânia -> Recanto das Emas,
+        // terminando na Perfect Pizzaria. Monta a partir do resumo lido do nó,
+        // então acompanha sozinha quando o resumo do dia muda. Se Bruno marcou
+        // o que vai comprar hoje, a rota usa só as paradas dos itens marcados.
+        function ordemTrajetoAtacPDV(rotulo) {
+            var t = String(rotulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            var ordem = [
+                [/costa luziania/, 10], [/dia a dia luziania/, 11],
+                [/costa valparaiso/, 20], [/assai/, 21], [/fort/, 22], [/super adega/, 23], [/atacadao valparaiso/, 24],
+                [/santa maria/, 30],
+                [/dia a dia gama/, 40], [/atacadao gama/, 41],
+                [/riacho/, 50],
+                [/dia a dia recanto/, 60], [/atacadao recanto/, 61],
+                [/luziania/, 12], [/valparaiso/, 25], [/gama/, 42], [/recanto/, 62]
+            ];
+            for (var i = 0; i < ordem.length; i++) if (ordem[i][0].test(t)) return ordem[i][1];
+            return 35;
+        }
+        // LISTA DE COMPRAS DE HOJE: Bruno marca o que vai comprar (com
+        // quantidade opcional). Fica salva no aparelho e sincroniza entre os
+        // celulares pelo nó super10/atacadoesComprasHoje (último que salvou vence).
+        var ATAC_COMPRAS_LS = 'super10_atacadoes_compras_hoje';
+        var ATAC_COMPRAS_URL = 'https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/super10/atacadoesComprasHoje.json';
+        var atacComprasHoje = null;      // { itens: { chave: { marcado, qtd } }, atualizadoEm }
+        var atacResumoAtual = null;      // último resumo renderizado
+        var atacComprasTimer = null;
+        function chaveCompraAtacPDV(ingrediente) {
+            return String(ingrediente || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+        function comprasHojeAtacPDV() {
+            if (atacComprasHoje) return atacComprasHoje;
+            atacComprasHoje = { itens: {}, atualizadoEm: 0 };
+            try {
+                var salvo = JSON.parse(localStorage.getItem(ATAC_COMPRAS_LS) || 'null');
+                if (salvo && salvo.itens) atacComprasHoje = salvo;
+            } catch (e) {}
+            return atacComprasHoje;
+        }
+        function itemCompraAtacPDV(ingrediente) {
+            return comprasHojeAtacPDV().itens[chaveCompraAtacPDV(ingrediente)] || null;
+        }
+        function salvarComprasHojeAtacPDV() {
+            var c = comprasHojeAtacPDV();
+            c.atualizadoEm = Date.now();
+            try { localStorage.setItem(ATAC_COMPRAS_LS, JSON.stringify(c)); } catch (e) {}
+            clearTimeout(atacComprasTimer);
+            atacComprasTimer = setTimeout(function () {
+                try {
+                    fetch(ATAC_COMPRAS_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comprasHojeAtacPDV()) }).catch(function () {});
+                } catch (e) {}
+            }, 600);
+        }
+        function sincronizarComprasHojeAtacPDV() {
+            try {
+                fetch(ATAC_COMPRAS_URL + '?cb=' + Date.now())
+                    .then(function (resp) { return resp.ok ? resp.json() : null; })
+                    .then(function (remoto) {
+                        if (!remoto || !remoto.itens) return;
+                        var local = comprasHojeAtacPDV();
+                        if ((remoto.atualizadoEm || 0) > (local.atualizadoEm || 0)) {
+                            atacComprasHoje = remoto;
+                            try { localStorage.setItem(ATAC_COMPRAS_LS, JSON.stringify(remoto)); } catch (e) {}
+                            if (atacResumoAtual) renderResumoAtacadoesPDV(atacResumoAtual.r, atacResumoAtual.fonte);
+                        }
+                    }).catch(function () {});
+            } catch (e) {}
+        }
+        function alternarCompraAtacPDV(ingrediente, marcado) {
+            var c = comprasHojeAtacPDV(), chave = chaveCompraAtacPDV(ingrediente);
+            if (!c.itens[chave]) c.itens[chave] = { marcado: false, qtd: '' };
+            c.itens[chave].marcado = !!marcado;
+            salvarComprasHojeAtacPDV();
+            atualizarRotaECompraAtacPDV();
+        }
+        function qtdCompraAtacPDV(ingrediente, qtd) {
+            var c = comprasHojeAtacPDV(), chave = chaveCompraAtacPDV(ingrediente);
+            if (!c.itens[chave]) c.itens[chave] = { marcado: false, qtd: '' };
+            c.itens[chave].qtd = String(qtd || '').slice(0, 20);
+            salvarComprasHojeAtacPDV();
+            atualizarCompraHojeAtacPDV();
+        }
+        function marcarTudoCompraAtacPDV(marcar) {
+            if (!atacResumoAtual) return;
+            var c = comprasHojeAtacPDV();
+            (atacResumoAtual.r.maisBaratos || []).forEach(function (x) {
+                var chave = chaveCompraAtacPDV(x.ingrediente);
+                if (!c.itens[chave]) c.itens[chave] = { marcado: false, qtd: '' };
+                c.itens[chave].marcado = !!marcar;
+                if (!marcar) c.itens[chave].qtd = '';
+            });
+            salvarComprasHojeAtacPDV();
+            renderResumoAtacadoesPDV(atacResumoAtual.r, atacResumoAtual.fonte);
+        }
+        // Preço unitário do texto do resumo ("R$ 28,99/kg", "R$ 9,99"...).
+        function precoUnitarioAtacPDV(preco) {
+            var m = String(preco || '').match(/R\$\s*([\d.]+,\d{2}|\d+(?:[.,]\d+)?)/);
+            if (!m) return null;
+            var valor = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+            if (!isFinite(valor)) return null;
+            return { valor: valor, porKg: /\/\s*kg/i.test(String(preco || '')) };
+        }
+        // Subtotal só quando dá para calcular sem inventar: preço por kg com
+        // quantidade em kg (ou só o número), ou preço da unidade com
+        // quantidade em unidades/pacotes/latas. "5 fardos" de lata, por
+        // exemplo, não entra no total (não sabemos quantas latas tem o fardo).
+        function subtotalCompraAtacPDV(x) {
+            var item = itemCompraAtacPDV(x.ingrediente);
+            var qtdTxt = item ? String(item.qtd || '').trim() : '';
+            if (!qtdTxt) return null;
+            var m = qtdTxt.match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-ZÀ-ÿ]*)$/);
+            if (!m) return null;
+            var n = parseFloat(m[1].replace(',', '.'));
+            if (!isFinite(n) || n <= 0) return null;
+            var unidade = m[2].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            var preco = precoUnitarioAtacPDV(x.preco);
+            if (!preco) return null;
+            if (preco.porKg) {
+                if (unidade === '' || unidade === 'kg' || unidade === 'kgs' || unidade === 'quilo' || unidade === 'quilos') return n * preco.valor;
+                return null;
+            }
+            var unidadesOk = ['', 'un', 'und', 'unidade', 'unidades', 'pct', 'pacote', 'pacotes', 'saco', 'sacos', 'lata', 'latas', 'garrafa', 'garrafas', 'peca', 'pecas', 'bandeja', 'bandejas', 'bisnaga', 'bisnagas', 'pote', 'potes', 'cartela', 'cartelas'];
+            if (unidadesOk.indexOf(unidade) > -1) return n * preco.valor;
+            return null;
+        }
+        function fmtReaisAtacPDV(v) {
+            return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        function temMarcadoAtacPDV(r) {
+            return (r && r.maisBaratos || []).some(function (x) {
+                var item = itemCompraAtacPDV(x.ingrediente);
+                return !!(item && item.marcado);
+            });
+        }
+        function paradasRotaAtacadoesPDV(r, somenteMarcados) {
+            var porLoja = {}, lista = [];
+            (r && r.maisBaratos || []).forEach(function (x) {
+                var item = itemCompraAtacPDV(x.ingrediente);
+                if (somenteMarcados && !(item && item.marcado)) return;
+                var mapas = mapasAtacadoesPDV(x.loja);
+                // Mesmo preço no Costa Luziânia/Valparaíso: uma parada só, a de Valparaíso (no caminho).
+                var m = mapas.length > 1 ? mapas[mapas.length - 1] : mapas[0];
+                if (!m) return;
+                if (!porLoja[m.rotulo]) {
+                    var busca = m.rotulo;
+                    try { busca = decodeURIComponent(String(m.url).split('query=')[1] || m.rotulo); } catch (e) {}
+                    porLoja[m.rotulo] = { rotulo: m.rotulo, url: m.url, busca: busca, ordem: ordemTrajetoAtacPDV(m.rotulo), itens: [], compras: [] };
+                    lista.push(porLoja[m.rotulo]);
+                }
+                porLoja[m.rotulo].itens.push(x.ingrediente);
+                porLoja[m.rotulo].compras.push({ ingrediente: x.ingrediente, preco: x.preco, qtd: item ? String(item.qtd || '').trim() : '', subtotal: subtotalCompraAtacPDV(x) });
+            });
+            lista.sort(function (a, b) { return a.ordem - b.ordem; });
+            return lista;
+        }
+        function urlRotaAtacadoesPDV(paradas) {
+            var destino = 'Pizzaria Super 10 Delícia Rua Santo André QD 07 LT 35 Jardim Zuleika Luziânia GO';
+            var url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(destino);
+            if (paradas.length) url += '&waypoints=' + encodeURIComponent(paradas.map(function (p) { return p.busca; }).join('|'));
+            return url;
+        }
+        function htmlRotaAtacadoesPDV(r) {
+            var somenteMarcados = temMarcadoAtacPDV(r);
+            var paradas = paradasRotaAtacadoesPDV(r, somenteMarcados);
+            if (!paradas.length) return '';
+            var lista = paradas.map(function (p, i) {
+                return '<a href="' + p.url + '" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;padding:10px;min-height:52px;border-bottom:1px solid var(--surface-light);color:var(--text);text-decoration:none;">' +
+                    '<span style="font-size:20px;font-weight:800;color:#22c55e;">' + (i + 1) + '.</span>' +
+                    '<span style="flex:1;font-size:15px;"><strong>' + escAtacPDV(p.rotulo) + '</strong><br><span style="color:var(--text-muted);font-size:13px;">🛒 ' + escAtacPDV(p.itens.join(', ')) + '</span></span>' +
+                    '<span style="color:#38bdf8;font-weight:800;font-size:13px;white-space:nowrap;">🗺️ Mapa</span></a>';
+            }).join('');
+            return '<a href="' + urlRotaAtacadoesPDV(paradas) + '" target="_blank" rel="noopener" style="display:block;text-align:center;padding:16px;margin:12px 0 6px;border-radius:14px;background:#16a34a;color:#fff;font-size:19px;font-weight:800;text-decoration:none;">🧭 Planejar rota — ' + paradas.length + (paradas.length === 1 ? ' parada' : ' paradas') + ' até a pizzaria</a>' +
+                '<p style="color:var(--text-muted);font-size:13px;margin:4px 0 6px;">' + (somenteMarcados ? 'Rota só com as paradas do que você marcou para comprar hoje, ' : 'Abre o mapa já com todas as paradas marcadas, ') + 'na ordem do caminho, saindo de onde você está e terminando na Perfect Pizzaria:</p>' + lista;
+        }
+        // RESUMO DA COMPRA DE HOJE (só os marcados), por parada na ordem do trajeto.
+        function textoCompraHojeAtacPDV(r) {
+            var paradas = paradasRotaAtacadoesPDV(r, true);
+            if (!paradas.length) return '';
+            var linhas = ['🛒 *Compra de hoje — ' + (r.data || '') + '*'];
+            var totalGeral = 0, temTotal = false;
+            paradas.forEach(function (p, i) {
+                linhas.push('', '*' + (i + 1) + '. ' + p.rotulo + '*');
+                var totalParada = 0, temParada = false;
+                p.compras.forEach(function (c) {
+                    var linha = '• ' + c.ingrediente + (c.qtd ? ' — ' + c.qtd : '') + ' (' + c.preco + ')';
+                    if (c.subtotal != null) { linha += ' = ' + fmtReaisAtacPDV(c.subtotal); totalParada += c.subtotal; temParada = true; }
+                    linhas.push(linha);
+                });
+                if (temParada) { linhas.push('💰 Total estimado aqui: ' + fmtReaisAtacPDV(totalParada)); totalGeral += totalParada; temTotal = true; }
+            });
+            if (temTotal) linhas.push('', '💰 *Total estimado da compra: ' + fmtReaisAtacPDV(totalGeral) + '*');
+            return linhas.join('\n');
+        }
+        function htmlCompraHojeAtacPDV(r) {
+            var paradas = paradasRotaAtacadoesPDV(r, true);
+            var cabecalho = '<div style="font-size:16px;font-weight:800;margin:14px 0 4px;">🛒 Resumo da compra de hoje</div>';
+            if (!paradas.length) {
+                return cabecalho + '<p style="color:var(--text-muted);font-size:14px;margin:4px 0 8px;">Marque ☑️ nos ingredientes abaixo o que você vai comprar hoje (quantidade é opcional, ex.: 10 kg, 5 fardos) que o resumo aparece aqui, por parada, e a rota passa a usar só esses mercados. As marcações ficam salvas e aparecem nos seus outros celulares.</p>';
+            }
+            var totalGeral = 0, temTotal = false, semTotal = false;
+            var html = paradas.map(function (p, i) {
+                var totalParada = 0, temParada = false;
+                var itens = p.compras.map(function (c) {
+                    if (c.subtotal != null) { totalParada += c.subtotal; temParada = true; } else semTotal = true;
+                    return '<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--surface-light);font-size:15px;">' +
+                        '<span style="flex:1;">☑️ <strong>' + escAtacPDV(c.ingrediente) + '</strong>' + (c.qtd ? ' — ' + escAtacPDV(c.qtd) : '') + '<br><span style="color:var(--text-muted);font-size:13px;">' + escAtacPDV(c.preco) + '</span></span>' +
+                        (c.subtotal != null ? '<span style="font-weight:800;color:#22c55e;white-space:nowrap;">' + fmtReaisAtacPDV(c.subtotal) + '</span>' : '') + '</div>';
+                }).join('');
+                if (temParada) { totalGeral += totalParada; temTotal = true; }
+                return '<div style="margin:10px 0 4px;font-size:15px;"><a href="' + p.url + '" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none;"><strong>' + (i + 1) + '. 🏪 ' + escAtacPDV(p.rotulo) + '</strong> <span style="color:#38bdf8;font-weight:800;font-size:13px;">🗺️ Mapa</span></a></div>' + itens +
+                    (temParada ? '<div style="text-align:right;font-size:15px;font-weight:800;padding:6px 10px;">Total estimado aqui: <span style="color:#22c55e;">' + fmtReaisAtacPDV(totalParada) + '</span></div>' : '');
+            }).join('');
+            var texto = textoCompraHojeAtacPDV(r);
+            return cabecalho + html +
+                (temTotal ? '<div style="text-align:right;font-size:17px;font-weight:800;padding:8px 10px;">💰 Total estimado da compra: <span style="color:#22c55e;">' + fmtReaisAtacPDV(totalGeral) + '</span></div>' : '') +
+                (semTotal ? '<p style="color:var(--text-muted);font-size:13px;margin:4px 0;">Item sem quantidade (ou quantidade que não dá para multiplicar pelo preço, ex.: fardo) não entra no total estimado.</p>' : '') +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">' +
+                '<a href="https://wa.me/?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener" style="flex:1;min-width:150px;text-align:center;padding:14px;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;text-decoration:none;">📲 Enviar no WhatsApp</a>' +
+                '<button type="button" onclick="copiarCompraHojeAtacPDV(this)" style="flex:1;min-width:150px;padding:14px;border-radius:12px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);font-size:16px;font-weight:800;cursor:pointer;">📋 Copiar lista</button></div>';
+        }
+        function copiarCompraHojeAtacPDV(botao) {
+            if (!atacResumoAtual) return;
+            var texto = textoCompraHojeAtacPDV(atacResumoAtual.r);
+            function ok() { if (botao) { var antes = botao.textContent; botao.textContent = '✅ Copiado!'; setTimeout(function () { botao.textContent = antes; }, 2000); } }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(texto).then(ok).catch(function () {}); return; }
+            } catch (e) {}
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta); ok();
+            } catch (e) {}
+        }
+        function atualizarCompraHojeAtacPDV() {
+            var box = document.getElementById('atacCompraHojePDV');
+            if (box && atacResumoAtual) box.innerHTML = htmlCompraHojeAtacPDV(atacResumoAtual.r);
+        }
+        function atualizarRotaECompraAtacPDV() {
+            var rota = document.getElementById('atacRotaPDV');
+            if (rota && atacResumoAtual) rota.innerHTML = htmlRotaAtacadoesPDV(atacResumoAtual.r);
+            atualizarCompraHojeAtacPDV();
+        }
+        function renderResumoAtacadoesPDV(r, fonte) {
+            var box = document.getElementById('atacadoesResumoPDV'); if (!box || !r) return;
+            atacResumoAtual = { r: r, fonte: fonte };
+            var mb = (r.maisBaratos || []).map(function (x) {
+                var mapas = mapasAtacadoesPDV(x.loja), m0 = mapas[0];
+                var item = itemCompraAtacPDV(x.ingrediente);
+                var marcado = !!(item && item.marcado);
+                var nomeJs = escAtacPDV(JSON.stringify(x.ingrediente));
+                var extra = mapas.slice(1).map(function (m) {
+                    return '<a href="' + m.url + '" target="_blank" rel="noopener" style="display:flex;align-items:center;padding:12px 10px;color:#38bdf8;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;">🗺️ ' + escAtacPDV(m.rotulo) + '</a>';
+                }).join('');
+                return '<div style="display:flex;align-items:stretch;border-bottom:1px solid var(--surface-light);' + (marcado ? 'background:rgba(34,197,94,0.10);' : '') + '">' +
+                    '<label style="display:flex;align-items:center;justify-content:center;padding:10px 6px 10px 10px;cursor:pointer;" title="Vou comprar hoje">' +
+                    '<input type="checkbox" ' + (marcado ? 'checked ' : '') + 'onchange="alternarCompraAtacPDV(' + nomeJs + ', this.checked); this.closest(\'div\').style.background = this.checked ? \'rgba(34,197,94,0.10)\' : \'\';" style="width:30px;height:30px;cursor:pointer;accent-color:#16a34a;"></label>' +
+                    '<a href="' + m0.url + '" target="_blank" rel="noopener" style="flex:1;display:flex;gap:8px;align-items:center;padding:12px 6px;min-height:56px;color:var(--text);text-decoration:none;">' +
+                    '<span style="flex:1;font-size:15px;"><strong>' + escAtacPDV(x.ingrediente) + '</strong><br><span style="color:var(--text-muted);font-size:13px;">📍 ' + escAtacPDV(x.loja) + '</span><br><span style="color:#38bdf8;font-weight:800;font-size:13px;">🗺️ Ver no mapa' + (mapas.length > 1 ? ' — ' + escAtacPDV(m0.rotulo) : '') + '</span></span>' +
+                    '<span style="font-size:16px;font-weight:800;color:#22c55e;white-space:nowrap;">' + escAtacPDV(x.preco) + '</span></a>' +
+                    '<span style="display:flex;align-items:center;padding:8px 8px 8px 0;">' +
+                    '<input type="text" inputmode="text" placeholder="qtd" value="' + escAtacPDV(item ? item.qtd || '' : '') + '" onchange="qtdCompraAtacPDV(' + nomeJs + ', this.value)" oninput="qtdCompraAtacPDV(' + nomeJs + ', this.value)" style="width:76px;padding:10px 8px;border-radius:10px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);font-size:15px;text-align:center;"></span>' + extra + '</div>';
+            }).join('');
+            var pm = (r.porMercado || []).map(function (x) {
+                var mapas = mapasAtacadoesPDV(x.loja), m0 = mapas[0];
+                var extra = mapas.slice(1).map(function (m) {
+                    return '<a href="' + m.url + '" target="_blank" rel="noopener" style="display:flex;align-items:center;padding:12px 10px;color:#38bdf8;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;">🗺️ ' + escAtacPDV(m.rotulo) + '</a>';
+                }).join('');
+                return '<div style="display:flex;align-items:stretch;border-bottom:1px solid var(--surface-light);">' +
+                    '<a href="' + m0.url + '" target="_blank" rel="noopener" style="flex:1;display:block;padding:12px 10px;min-height:56px;color:var(--text);text-decoration:none;font-size:15px;"><strong>🏪 ' + escAtacPDV(x.loja) + '</strong><br><span style="color:var(--text-muted);font-size:14px;">' + escAtacPDV(x.itens) + '</span><br><span style="color:#38bdf8;font-weight:800;font-size:13px;">🗺️ Ver no mapa' + (mapas.length > 1 ? ' — ' + escAtacPDV(m0.rotulo) : '') + '</span></a>' + extra + '</div>';
+            }).join('');
+            box.innerHTML =
+                '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                '<span style="flex:1;font-size:18px;font-weight:800;">🧀 Ingredientes — resumo do dia</span>' +
+                '<button type="button" class="btn-primary" style="width:auto;padding:10px 16px;font-size:15px;" onclick="carregarResumoAtacadoesPDV()">🔄 Atualizar</button></div>' +
+                '<p style="color:var(--text-muted);font-size:13px;margin:6px 0 10px;">Preços de <strong>' + escAtacPDV(r.data || '') + '</strong>' + (fonte ? ' (' + fonte + ')' : '') + '. Atualiza sozinho todo dia de manhã, lendo os encartes oficiais — marque ☑️ o que vai comprar hoje e toque num ingrediente para abrir o mapa do mercado mais barato.</p>' +
+                '<div id="atacRotaPDV">' + htmlRotaAtacadoesPDV(r) + '</div>' +
+                '<div id="atacCompraHojePDV">' + htmlCompraHojeAtacPDV(r) + '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px;">' +
+                '<span style="flex:1;font-size:16px;font-weight:800;">🏆 Mais barato de cada ingrediente</span>' +
+                '<button type="button" onclick="marcarTudoCompraAtacPDV(true)" style="padding:10px 14px;border-radius:10px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;">☑️ Marcar tudo</button>' +
+                '<button type="button" onclick="marcarTudoCompraAtacPDV(false)" style="padding:10px 14px;border-radius:10px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;">🧹 Limpar marcações</button></div>' + mb +
+                (r.naoConsta ? '<p style="color:var(--text-muted);font-size:13px;margin:8px 0;">Não consta nos encartes de hoje: ' + escAtacPDV(r.naoConsta) + '.</p>' : '') +
+                '<div style="font-size:16px;font-weight:800;margin:14px 0 4px;">🏪 Por mercado — onde parar</div>' + pm;
+        }
+        function carregarResumoAtacadoesPDV() {
+            renderResumoAtacadoesPDV(ATACADOES_RESUMO_EMBUTIDO, 'resumo guardado no PDV');
+            sincronizarComprasHojeAtacPDV();
+            try {
+                fetch('https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/atacadoes/resumo.json?cb=' + Date.now())
+                    .then(function (resp) { return resp.ok ? resp.json() : null; })
+                    .then(function (r) { if (r && r.maisBaratos) renderResumoAtacadoesPDV(r, 'atualizado do dia'); })
+                    .catch(function () {});
+            } catch (e) {}
+        }
+        function renderAtacadoesPDV() {
+            try { carregarResumoAtacadoesPDV(); } catch (e) {}
+            var box = document.getElementById('atacadoesCardsPDV');
+            if (!box) return;
+            box.innerHTML = ATACADOES_PDV.map(function (loja, i) {
+                var mapa = mapasAtacadoesPDV(loja.nome + ' ' + loja.cidade)[0];
+                return '<div style="display:flex;gap:8px;align-items:stretch;margin:10px 0;">' +
+                    '<button type="button" onclick="abrirPanfletoAtacadaoPDV(' + i + ')" style="display:flex;align-items:center;gap:14px;flex:1;text-align:left;padding:18px 16px;border-radius:14px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);cursor:pointer;">' +
+                    '<span style="font-size:30px;">🏪</span>' +
+                    '<span style="flex:1;"><span style="display:block;font-size:18px;font-weight:800;">' + loja.nome + '</span>' +
+                    '<span style="display:block;font-size:14px;color:var(--text-muted);margin-top:2px;">📍 ' + loja.cidade + '</span></span>' +
+                    '<span style="font-size:22px;">➡️</span></button>' +
+                    '<a href="' + mapa.url + '" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 14px;border-radius:14px;border:1px solid var(--surface-light);background:var(--surface-hover);color:var(--text);text-decoration:none;font-weight:800;">' +
+                    '<span style="font-size:24px;">🗺️</span><span style="font-size:13px;">Mapa</span></a></div>';
+            }).join('');
+        }
+        function abrirPanfletoAtacadaoPDV(i) {
+            var loja = ATACADOES_PDV[i];
+            if (!loja) return;
+            document.getElementById('atacadoesListaPDV').style.display = 'none';
+            document.getElementById('atacadoesViewerPDV').style.display = 'block';
+            document.getElementById('atacadoesViewerTituloPDV').textContent = '🏪 ' + loja.nome + ' — ' + loja.cidade;
+            document.getElementById('atacadoesViewerDicaPDV').textContent = loja.dica || 'Panfleto atualizado direto do site oficial da loja.';
+            document.getElementById('atacadoesAbrirSitePDV').href = loja.url;
+            document.getElementById('atacadoesFramePDV').src = loja.url;
+        }
+        function voltarAtacadoesPDV() {
+            document.getElementById('atacadoesFramePDV').src = 'about:blank';
+            document.getElementById('atacadoesViewerPDV').style.display = 'none';
+            document.getElementById('atacadoesListaPDV').style.display = 'block';
         }
 
         // ==========================================
