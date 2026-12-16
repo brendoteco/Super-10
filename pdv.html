@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PDV-VERSAO: 2026-12-15e-fechamento-zera -->
+<!-- PDV-VERSAO: 2026-12-16-sem-sw-invalido -->
 <html lang="pt-BR">
 <head>
 <script>/*GUARDIAO-V2-SILENCIOSO sistema=super10-pdv*/
@@ -36,7 +36,7 @@ function recarregar(){guardar();ls('ultima',String(Date.now()));ls('restaurar','
  catch(e){location.replace(u.href)}}
 var tratando=false;
 function tratar(msg){if(tratando)return;var m=String(msg||'');
- if(/ResizeObserver|Script error\.?$|ResizeObserver loop/i.test(m))return;
+ if(/ResizeObserver|Script error\.?$|ResizeObserver loop|ServiceWorker|serviceWorker\.register/i.test(m))return;
  tratando=true;registrar(m);guardar();
  var ultima=parseInt(ls('ultima')||'0',10);
  if(Date.now()-ultima>600000){setTimeout(recarregar,400)}
@@ -4285,7 +4285,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 <input type="password" id="senhaMotoboyBloqueio" placeholder="Senha do motoboy" autocomplete="off" style="margin-top:14px;" onkeydown="if(event.key==='Enter') desbloquearMotoboy()">
                 <button onclick="desbloquearMotoboy()" style="background:#27AE60;">Entrar como motoboy</button>
             </div>
-            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 15/12e — senha de acesso</div>
+            <div id="versaoBloqueio" style="color:#888;font-size:12px;margin-top:16px;">Versão 16/12 — senha de acesso</div>
         </div>
     </div>
 
@@ -4299,7 +4299,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
     // edição com o PDV desbloqueado. Se a conferência falhar
     // (sem internet etc.), segue normal na versão atual.
     (function autoAtualizarPDV() {
-        var VERSAO_ATUAL = '2026-12-15e-fechamento-zera';
+        var VERSAO_ATUAL = '2026-12-16-sem-sw-invalido';
         window.PDV_VERSAO = VERSAO_ATUAL;
         var CHAVE_TENTATIVA = 'super10_pdv_autoupdate_tentou_v1';
 
@@ -4321,7 +4321,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
 
         try {
             var linha = document.getElementById('versaoBloqueio');
-            if (linha) linha.textContent = 'Versão 15/12e — senha de acesso';
+            if (linha) linha.textContent = 'Versão 16/12 — senha de acesso';
         } catch (e) {}
 
         function editandoComandaDesbloqueado() {
@@ -10099,7 +10099,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
                 // não depende de Firebase, saveData nem do state.
                 try { ok = (await hashSenhaPDV(senha)) === PDV_SENHA_DEFINIDA_HASH; } catch (e) { ok = false; }
             }
-            if (!ok) { mostrarErro('Senha incorreta (versão 15/12e). Confira maiúsculas/minúsculas e tente de novo.'); return; }
+            if (!ok) { mostrarErro('Senha incorreta (versão 16/12). Confira maiúsculas/minúsculas e tente de novo.'); return; }
             try { sessionStorage.setItem(PDV_DESBLOQUEIO_KEY, '1'); } catch (e) {}
             if (input) input.value = '';
             if (erro) erro.style.display = 'none';
@@ -10109,7 +10109,7 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             try { iniciarFirebasePDV(); } catch (e) {}
             } catch (e) {
                 try { console.error('[Bloqueio] Falha ao desbloquear:', e); } catch (e2) {}
-                mostrarErro('Algo falhou ao entrar (versão 15/12e). Feche e abra o PDV e tente de novo.');
+                mostrarErro('Algo falhou ao entrar (versão 16/12). Feche e abra o PDV e tente de novo.');
             }
         }
 
@@ -21892,14 +21892,6 @@ document.addEventListener('DOMContentLoaded',function(){enviarFila();
             _lucroRealAtualizarIntervalo();
         }
 
-        // Service Worker para PWA (opcional)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(`
-                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
-            `)).catch(() => {});
-        }
 
         // ==========================================
         // PERSISTÊNCIA REFORÇADA
